@@ -1767,6 +1767,45 @@
     @media(max-height:540px){.k-study{grid-template-columns:minmax(128px,36%) minmax(0,1fr);} .k-geometry-key,#k-world-readout{display:none;}}
     @container(max-height:230px){#k-world-labels button:not([aria-pressed=true]) span{display:none;}}
     #k-diagram{container-type:size;}
+    #k-title-focus {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+    #k-summary, .k-reading {grid-area:1 / 2}
+    #k-summary:not([hidden]) {
+      display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;min-height:0;
+      border:1px solid #344953;border-radius:12px;background:#101f2c;overflow:hidden;
+      --inset:clamp(16px,2.5vw,48px);
+    }
+    .has-summary .k-reading {visibility:hidden;pointer-events:none}
+    .k-map-key {display:none}
+    @media(min-width:761px) and (min-height:541px) {
+      .has-summary .k-map-key {display:block;border-top:1px solid #314652;padding:13px 4px 3px;color:#bed3dc;line-height:1.45;font-size:.93rem}
+      .k-map-key strong {color:#6ce4ce}
+    }
+    .has-summary #k-summary-open,.has-summary .k-sidebar-info {display:none}
+    .k-overview-copy {overflow:auto;align-self:center;max-height:100%;padding:var(--inset);scrollbar-color:#486771 transparent;font-size:clamp(.91rem,1.12vw,1.15rem);line-height:1.5}
+    #pane-krebs #k-summary-title {font:600 clamp(24px,2.2vw,40px)/1.12 Georgia,serif;color:#fff1db;letter-spacing:-.02em;margin-bottom:.45em}
+    #pane-krebs .k-overview-copy h4 {font-size:1.08em;color:#edf8f8;line-height:1.28;margin:1.1em 0 .3em}
+    #pane-krebs .k-overview-copy p,.k-results dd {color:#c2d5df}
+    .k-overview-copy strong {color:#94eadc}
+    .k-results {margin:.6em 0 0}
+    .k-results div {display:grid;grid-template-columns:8.6em 1fr;gap:1em;padding:.52em 0;border-top:1px solid #2b424f}
+    .k-results dt {color:#89e5d6;font-weight:700}
+    .k-results div:nth-child(2) dt {color:#ffce84}
+    .k-results div:last-child dt {color:#bbcaff}
+    .k-results dd {margin:0}
+    .k-overview-actions {border-top:1px solid #304653;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:14px var(--inset)}
+    #k-begin {font-size:.91rem;padding:10px 16px;white-space:normal}
+    .k-overview-actions a {font-size:.78rem;color:#acdadd}
+    @media(max-width:760px) and (min-height:541px){
+      #k-summary,.k-reading {grid-area:2 / 1}
+      #k-title-focus {margin:0;align-content:start}
+      #k-summary-open {font-size:.7rem;padding:4px 6px}
+    }
+    @media(max-width:960px),(max-height:760px) {
+      .k-overview-copy {padding:14px;font-size:.87rem;line-height:1.38}
+      .k-results div {grid-template-columns:8.6em 1fr;gap:.65em}
+      #k-begin {font-size:.8rem;padding:8px}
+      .k-overview-actions {padding:8px 12px}
+    }
     #pane-krebs .k-acetyl-key{display:inline-flex;align-items:center;gap:.38em;font-size:.75rem;color:#88e5da;}
     .k-acetyl-key::before{content:"";width:.76em;height:.76em;border-radius:50%;background:radial-gradient(circle at 33% 24%,#a7f8ed,#18a99a 65%,#15625e);}
     #pane-krebs .rx-heading{flex-wrap:wrap;}
@@ -2065,8 +2104,11 @@
     <section id="pane-krebs" hidden aria-labelledby="krebs-title">
       <div class="k-study">
         <aside class="k-side">
-          <div id="k-title-focus" tabindex="-1"><h2 id="krebs-title">Ciclo de Krebs</h2></div>
-      <nav class="k-map" aria-label="Recorrido molecular tridimensional">
+          <div id="k-title-focus" tabindex="-1">
+            <h2 id="krebs-title">Ciclo de Krebs</h2>
+            <button type="button" class="pill-btn" id="k-summary-open">Ver resumen</button>
+          </div>
+          <nav class="k-map" aria-label="Recorrido molecular tridimensional">
           <div class="k-diagram" id="k-diagram">
             <canvas id="k-map-canvas" tabindex="0" aria-label="Ciclo de Krebs tridimensional. Arrastra o usa las flechas para girar. Inicio restaura la orientación."></canvas>
             <span id="k-world-location"></span>
@@ -2074,6 +2116,7 @@
           </div>
           <p id="k-world-readout">Arrastra para girar · Selecciona una molécula</p>
       </nav>
+          <p class="k-map-key">Sigue los dos carbonos en <strong>turquesa</strong>. Entran con el acetilo y permanecen en el ciclo durante la primera vuelta.</p>
           <div class="k-sidebar-info">
             <p id="k-counter"></p><h3 id="k-product"></h3><p id="k-enzyme"></p>
             <p class="k-geometry-key"><i></i> Cintas azules · sitio de unión de la enzima</p>
@@ -2081,6 +2124,26 @@
             <button type="button" class="pill-btn" id="k-location">Ver en la mitocondria ↗</button>
           </div>
         </aside>
+        <section id="k-summary" aria-labelledby="k-summary-title" hidden>
+          <div class="k-overview-copy">
+            <h3 id="k-summary-title" tabindex="-1">¿Para qué sirve el ciclo de Krebs?</h3>
+            <p>Ayuda a la célula a obtener <strong>energía de los alimentos</strong>. En la mitocondria, ocho reacciones capturan parte de esa energía para que la célula pueda fabricar <strong>ATP</strong>, la molécula que la célula usa, por ejemplo, para contraer un músculo.</p>
+            <h4>¿Qué entra y por qué se repite?</h4>
+            <p>Al degradar azúcares y grasas se forma <strong>acetil-CoA</strong>. Esta molécula entrega dos carbonos al oxaloacetato, que tiene cuatro. Juntos forman citrato, de seis carbonos. Al final se regenera el oxaloacetato y puede empezar otra vuelta.</p>
+            <h4>¿Qué se obtiene en una vuelta?</h4>
+            <dl class="k-results">
+              <div><dt>3 NADH + 1 QH₂</dt><dd>Transportan electrones con energía a la cadena respiratoria.</dd></div>
+              <div><dt>1 GTP</dt><dd>Guarda energía que la célula puede transferir al ATP.</dd></div>
+              <div><dt>2 CO₂</dt><dd>Dos carbonos salen como dióxido de carbono, que llega a los pulmones y se exhala.</dd></div>
+            </dl>
+            <h4>¿Cómo se fabrica la mayor parte del ATP?</h4>
+            <p>La cadena respiratoria usa la energía de esos electrones para acumular protones a un lado de la membrana interna. Al regresar por la <strong>ATP sintasa</strong>, los protones impulsan la producción de ATP. El oxígeno recibe los electrones al final de la cadena y se forma agua.</p>
+          </div>
+          <div class="k-overview-actions">
+            <button id="k-begin" type="button" class="pill-btn primary">Explorar las 8 reacciones →</button>
+            <a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK541072/" target="_blank" rel="noopener noreferrer">Fuente · NCBI ↗</a>
+          </div>
+        </section>
         <div class="k-reading">
           <header class="k-guide">
             <div class="k-guide-top"><div id="k-chapters" role="group" aria-label="Etapas del recorrido de Krebs"></div>
@@ -2367,7 +2430,7 @@
           <details class="card" id="krebs-card" hidden>
             <summary>Ciclo de Krebs</summary>
             <button type="button" class="pill-btn primary" id="k-open-from-card">Abrir diagrama del ciclo ↗</button>
-            <p>En la matriz mitocondrial, cada vuelta oxida un grupo acetilo y regenera oxaloacetato. El paso 6 ocurre en la membrana interna.</p>
+            <p>El ciclo ayuda a obtener energía de los alimentos. En ocho reacciones genera moléculas que llevan electrones a la cadena respiratoria, donde se obtiene la energía para fabricar ATP.</p>
             <ol id="krebs-steps" aria-label="Ocho reacciones del ciclo"></ol>
             <div aria-live="polite" aria-atomic="true">
               <h3 id="krebs-enzyme"></h3>
@@ -6722,7 +6785,7 @@ three/build/three.module.js:
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x040a16, 0.01);
+    scene.fog = new THREE.Fog(0x071524, 13, 105);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
@@ -8379,6 +8442,12 @@ three/build/three.module.js:
       ridgePts.push([x+0.05,tip], [x-0.048,edge*0.40]);
     }
 
+    function cristaSite(index, depth) {
+      const [x,y] = ridgePts[index];
+      const bend = -0.0924*x*x + Math.sin(x*3.2 + y*4.1)*0.018;
+      return new THREE.Vector3(x, y + bend, depth);
+    }
+
     function createMitochondrion(scale = 1.0) {
       const m = new THREE.Group();
       m.add(new THREE.Mesh(mitoOpenOuterGeo, mitoOuterMat));
@@ -8390,20 +8459,20 @@ three/build/three.module.js:
       // ATP synthases sit on crista rims, with their heads projecting into the matrix.
       const stalkGeo = new THREE.CylinderGeometry(0.011, 0.014, 0.045, 6);
       const knobGeo = domainGeometry(0.032, 5);
-      for (const [rxp, ryp] of ridgePts) {
-        const y = ryp - 0.0924 * rxp * rxp + Math.sin(rxp * 3.2 + ryp * 4.1) * 0.018;
+      for (let j = 0; j < ridgePts.length; j += 2) {
         const stalk = new THREE.Mesh(stalkGeo, atpStalkMat);
         stalk.rotation.x = Math.PI / 2;
-        stalk.position.set(rxp, y, 0.098);
+        stalk.position.copy(cristaSite(j, 0.098));
         const knob = new THREE.Mesh(knobGeo, atpStalkMat);
-        knob.position.set(rxp, y, 0.133);
+        knob.position.copy(cristaSite(j, 0.133));
         m.add(stalk, knob);
       }
       const loop = Array.from({length: 32}, (_, j) => {
         const a = j * Math.PI / 16;
-        return new THREE.Vector3(-0.70 + 0.17*Math.cos(a), 0.16 + 0.10*Math.sin(a), 0.128 + 0.028*Math.sin(3*a));
+        return new THREE.Vector3(0.143*Math.cos(a), 0.096*Math.sin(a), 0.025*Math.sin(3*a));
       });
       const mtDna = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(loop, true), 54, 0.014, 7, true), mtDnaMat);
+      mtDna.position.set(-0.69,0.06,0.134);
       m.add(mtDna);
       m.userData.dnaIndex = m.children.indexOf(mtDna);
       for (let g = 0; g < 6; g++) {
@@ -8511,7 +8580,7 @@ three/build/three.module.js:
         rib.add(lgA, lgB, sm);
 
         // Progressively longer nascent green protein tail emerging from ribosome 1 -> 5!
-        const pPts = [];
+        const pPts = [new THREE.Vector3(0, 0.05, 0.018)];
         const tailSegs = 2 + r;
         for (let t = 0; t <= tailSegs; t++) {
           pPts.push(new THREE.Vector3(Math.sin(t * 1.4) * 0.07, 0.14 + t * 0.085, Math.cos(t * 1.4) * 0.07));
@@ -9045,9 +9114,10 @@ three/build/three.module.js:
       document.getElementById('krebs-note').textContent=step.note;
       document.getElementById('krebs-next').textContent=i===7?'Volver al citrato ↻':'Siguiente reacción →';
     }
-    function openKrebs(i=0){
+    function openKrebs(i){
       if(STATE.mode!=='krebs')document.querySelector('[data-mode="krebs"]').click();
-      selectKrebsFrame(i);
+      if (i === undefined) setKrebsSummary(true);
+      else selectKrebsFrame(i);
     }
     function locateKrebs(i=0){
       if(STATE.mode!=='anatomy')document.querySelector('[data-mode="anatomy"]').click();
@@ -9057,7 +9127,10 @@ three/build/three.module.js:
       krebsCard.open=true;showKrebsStep(i);krebsCard.scrollIntoView?.({block:'nearest'});
     }
     document.getElementById('krebs-next').addEventListener('click',()=>showKrebsStep((krebsIndex+1)%krebsSteps.length));
-    document.getElementById('k-open-from-card').addEventListener('click',()=>openKrebs(krebsIndex));
+    document.getElementById('k-open-from-card').addEventListener('click', () => {
+      if (krebsIndex === 0) openKrebs();
+      else openKrebs(krebsIndex);
+    });
     document.getElementById('respiration-krebs').addEventListener('click',()=>openKrebs());
     const kPane=document.getElementById('pane-krebs'), kModel=document.getElementById('k-model');
     const kStage=document.getElementById('stage-container'), kPlay=document.getElementById('k-play');
@@ -9717,7 +9790,7 @@ three/build/three.module.js:
     cycleCanvas.addEventListener('pointerdown',e=>{worldDown=[e.clientX,e.clientY];});
     cycleCanvas.addEventListener('pointerup',e=>{
       if(worldDown&&Math.hypot(worldDown[0]-e.clientX,worldDown[1]-e.clientY)<5){
-        const hit=worldHit(e);if(hit && hit.kStop!==krebsIndex)selectKrebsFrame(hit.kStop);
+        const hit=worldHit(e);if(hit && (!kSummary.hidden || hit.kStop!==krebsIndex))selectKrebsFrame(hit.kStop);
         if(hit)cycleReadout.textContent=elementNames[hit.kElement]+' ('+hit.kElement+') · '+krebsSteps[hit.kStop].product;
       }
       worldDown=null;
@@ -9848,9 +9921,38 @@ three/build/three.module.js:
       resetReaction();selectWorldStation();syncKrebsGuide();
       if(STATE.mode==='krebs')focusKrebsStation(i);
     }
+    const kSummary = document.getElementById('k-summary');
+    const kBegin = document.getElementById('k-begin');
+    const summaryButton = document.getElementById('k-summary-open');
+    let resumeKrebs = false;
+    function setKrebsSummary(show) {
+      if (show === !kSummary.hidden) return;
+      kPane.classList.toggle('has-summary',show);
+      kSummary.hidden = !show;
+      kPane.querySelector('.k-reading').inert = show;
+      activeStation.visible = worldPocket.visible = productPointer.visible = !show;
+      if (show) {
+        resumeKrebs = reactionRunning;
+        reactionRunning = false;
+        kBegin.textContent = krebsIndex === 0 && reactionProgress === 0
+          ? 'Explorar las 8 reacciones →' : 'Volver al paso ' + (krebsIndex+1) + ' →';
+        kSummary.querySelector('.k-overview-copy').scrollTop = 0;
+      }
+      refreshRingLayout();
+    }
+    summaryButton.addEventListener('click', () => {
+      setKrebsSummary(true);
+      document.getElementById('k-summary-title').focus({preventScroll:true});
+    });
+    kBegin.addEventListener('click', () => {
+      setKrebsSummary(false);
+      reactionRunning = resumeKrebs;
+      updateReaction(reactionProgress);
+      kPlay.focus({preventScroll:true});
+    });
     function selectKrebsFrame(i){
+      setKrebsSummary(false);
       showKrebsStep((i+8)%8);
-
     }
     kPlay.addEventListener('click',()=>{
       if(reactionProgress>=1)updateReaction(0);
@@ -9884,6 +9986,10 @@ three/build/three.module.js:
       }
     }
     function renderKrebs(dt){
+      if (!kSummary.hidden) {
+        renderCycleWorld();
+        return;
+      }
       if(reactionRunning && !kFlight){
         const t=reactionProgress+dt*Number(document.getElementById('k-speed').value)/7;
         if(t>=1 && reactionProgress>=1 && document.getElementById('rx-auto').checked && krebsIndex<7){
@@ -9905,14 +10011,13 @@ three/build/three.module.js:
     const HOW_IT_WORKS = {
       nucleus: {
         formula: 'ADN → pre-ARNm → ARNm maduro → citoplasma',
-        focusLocal: [0, 0.2, 0.4],
-        closeCam: [3.6, 2.3, 5.6],
-        closeTarget: [0.0, 0.2, 0.3],
+        closeCam: [0.10, 1.50, 7.68],
+        closeTarget: [-1.00, 0.44, 1.40],
         subLabels: [
-          { text: 'ARN Polimerasa (Transcripción)', pos: [0.7, 0.65, 1.35], color: '#38bdf8' },
-          { text: 'ARNm saliendo por Poro', pos: [1.85, 0.35, 2.25], color: '#f472b6' },
-          { text: 'Nucléolo (Fabrica ARNr)', pos: [-0.2, 1.05, 0.1], color: '#fb7185' },
-          { text: 'Poros Nucleares (Compuertas)', pos: [-1.45, 2.2, 1.2], color: '#fbbf24' }
+          { text: 'ARN polimerasa II', color: '#64ceff' },
+          { text: 'ARNm en tránsito', color: '#ff9eb9' },
+          { text: 'Nucléolo · síntesis de ARNr', color: '#fb7185' },
+          { text: 'Poro nuclear', color: '#fbbf24' }
         ],
         steps: [
           { title: '1. Lectura del ADN', desc: 'La ARN polimerasa II (cian) lee una hebra del ADN y sintetiza un ARN complementario en dirección 5′ → 3′.' },
@@ -9922,163 +10027,153 @@ three/build/three.module.js:
       },
       mitochondria: {
         formula: 'Flujo de e⁻ hacia O₂ → gradiente de H⁺ → ADP + Pi → ATP',
-        focusLocal: [4.7, -0.6, 2.1],
-        closeCam: [6.8, 0.9, 5.5],
+        closeCam: [6.9, 1.22, 6.25],
         closeTarget: [4.7, -0.6, 2.1],
         subLabels: [
-          { text: 'Complejos Cadena e⁻ (I–IV)', pos: [4.2, -0.1, 2.65], color: '#38bdf8' },
-          { text: 'ATP Sintasa (Turbina Molecular)', pos: [5.25, -0.15, 2.65], color: '#fbbf24' },
-          { text: 'Bombeo H⁺ → Síntesis ATP', pos: [4.9, 0.45, 2.45], color: '#4ade80' },
-          { text: 'ADN Mitocondrial Circular', pos: [4.35, -1.15, 2.4], color: '#f472b6' }
+          { text: 'Cadena respiratoria', color: '#38bdf8' },
+          { text: 'ATP sintasa', color: '#fbbf24' },
+          { text: 'Flujo de H⁺', color: '#4ade80' },
+          { text: 'ADN mitocondrial', color: '#f472b6' }
         ],
         steps: [
-          { title: '1. Ciclo de Krebs en la Matriz', desc: 'El ciclo oxida grupos acetilo. El NADH lleva electrones al complejo I. La succinato deshidrogenasa (complejo II) los transfiere mediante FAD a la coenzima Q.' },
+          { title: '1. Ciclo de Krebs', desc: 'El ciclo captura energía de los alimentos. El NADH y el QH₂ llevan electrones a la cadena respiratoria, que se muestra en azul sobre los pliegues de la membrana interna.' },
           { title: '2. Bombeo de Protones H⁺', desc: 'Los complejos I, III y IV bombean H⁺ al espacio intermembrana. El complejo II transfiere electrones y el oxígeno los recibe al final de la cadena.' },
           { title: '3. Turbina ATP Sintasa', desc: 'Al volver a la matriz por la ATP sintasa, los H⁺ impulsan su rotor. La enzima usa esa energía para formar ATP a partir de ADP y fosfato.' }
         ]
       },
       membrane: {
         formula: 'Canal abierto + gradiente electroquímico → flujo neto de iones',
-        focusLocal: [5.4, 2.6, 5.4],
-        closeCam: [8.8, 4.0, 9.2],
-        closeTarget: [5.4, 2.6, 5.4],
         subLabels: [
-          { text: 'Cabezas Hidrofílicas (Polares)', pos: [5.4, 3.65, 5.6], color: '#7dd3fc' },
-          { text: 'Colas Hidrofóbicas (Lípidos)', pos: [4.55, 2.8, 5.9], color: '#fde68a' },
-          { text: 'Canal Proteico Selectivo', pos: [5.5, 2.5, 5.6], color: '#4ade80' },
-          { text: 'Antena Glicoproteica (Señal)', pos: [6.3, 3.35, 6.2], color: '#f472b6' }
+          { text: 'Cabeza polar', color: '#7dd3fc' },
+          { text: 'Colas hidrofóbicas', color: '#fde68a' },
+          { text: 'Canal de Na⁺', color: '#75e2b6' },
+          { text: 'Glicoproteína', color: '#f472b6' }
         ],
         steps: [
           { title: '1. Barrera Semipermeable', desc: 'Las cabezas hidrofílicas miran al agua y las colas lipídicas internas bloquean el paso libre de iones y moléculas grandes.' },
-          { title: '2. Transporte por canales', desc: 'Los canales permiten el paso selectivo de iones como Na⁺, K⁺ o Ca²⁺. La glucosa cruza mediante transportadores específicos.' },
+          { title: '2. Transporte por canales', desc: 'Aquí el Na⁺ entra por un canal abierto a favor de su gradiente electroquímico. El sentido del flujo depende del voltaje y de la concentración a cada lado.' },
           { title: '3. Comunicación Celular', desc: 'Los receptores reconocen señales específicas. Los azúcares del glicocálix también intervienen en el reconocimiento entre células.' }
         ]
       },
       rer: {
-        formula: 'ARNm + Ribosoma 80S ⟶ Translocón ⟶ Proteína Plegada',
-        focusLocal: [-3.8, 0.4, 1.4],
-        closeCam: [-6.8, 2.0, 5.3],
-        closeTarget: [-3.8, 0.4, 1.4],
+        formula: 'Señal de entrada → canal Sec61 → plegamiento → salida en COPII',
+        closeCam: [-1.60, 2.10, 5.75],
+        closeTarget: [-3.72, 0.78, 4.02],
         subLabels: [
-          { text: 'Ribosoma 80S Acoplado', pos: [-3.8, 1.35, 1.95], color: '#f472b6' },
-          { text: 'Canal Translocón', pos: [-3.8, 0.65, 1.85], color: '#38bdf8' },
-          { text: 'Plegamiento en Lumen', pos: [-3.75, -0.35, 1.75], color: '#4ade80' },
-          { text: 'Yema Vesicular COPII', pos: [-2.8, -0.65, 2.15], color: '#fbbf24' }
+          { text: 'Ribosoma 80S', color: '#f8a4bd' },
+          { text: 'Translocón Sec61', color: '#7be5f8' },
+          { text: 'Péptido en el lumen', color: '#8eddb4' },
+          { text: 'Yema con cubierta COPII', color: '#ffcb6e' }
         ],
         steps: [
-          { title: '1. Acoplamiento del Ribosoma', desc: 'La traducción empieza en el citosol. Una señal en la proteína naciente dirige el ribosoma al translocón de la membrana del RER.' },
-          { title: '2. Entrada y plegamiento', desc: 'La proteína de secreción entra en el lumen del retículo, donde las chaperonas ayudan a que se pliegue.' },
-          { title: '3. Despacho en Vesículas COPII', desc: 'Las proteínas verificadas se empaquetan en yemas doradas COPII rumbo al Aparato de Golgi.' }
+          { title: '1. El ribosoma se acopla', desc: 'La traducción empieza en el citosol. La partícula SRP reconoce una señal de la cadena naciente y dirige el ribosoma a la membrana del retículo.' },
+          { title: '2. Entrada y plegamiento', desc: 'La cadena verde atraviesa el canal Sec61 mientras crece. Se muestra por transparencia dentro de la cisterna, donde las chaperonas ayudan a plegarla.' },
+          { title: '3. Salida hacia el Golgi', desc: 'En un sitio de salida, la cubierta COPII selecciona la carga y curva la membrana. El transportador pierde su cubierta antes de fusionarse con el compartimento de destino.' }
         ]
       },
       ser: {
         formula: 'Síntesis de lípidos · Reserva de Ca²⁺ · Metabolismo de fármacos',
-        focusLocal: [-4.6, -2.5, 1.8],
-        closeCam: [-7.5, -1.6, 5.6],
-        closeTarget: [-4.6, -2.5, 1.8],
+        closeCam: [-4.00, -2.27, 7.44],
+        closeTarget: [-4.25, -3.17, 2.54],
         subLabels: [
-          { text: 'Gotas de lípidos neutros', pos: [-5.3, -1.9, 2.45], color: '#4ade80' },
-          { text: 'Pulso de Iones Ca²⁺', pos: [-4.3, -2.85, 2.5], color: '#fbbf24' },
-          { text: 'Túbulos del retículo liso', pos: [-5.8, -3.1, 2.2], color: '#2dd4bf' }
+          { text: 'Gota de lípidos neutros', color: '#ffcb6e' },
+          { text: 'Canal de salida de Ca²⁺', color: '#8ce6ef' },
+          { text: 'Citocromo P450', color: '#e9b1db' },
+          { text: 'Bomba SERCA', color: '#bcb4fa' }
         ],
         steps: [
-          { title: '1. Síntesis de Membranas', desc: 'El retículo sintetiza lípidos de membrana. En las células esteroidogénicas también participa en la síntesis de hormonas junto con las mitocondrias.' },
-          { title: '2. Reserva Rápida de Calcio', desc: 'Almacena altas concentraciones de Ca²⁺ (destellos dorados) y los libera instantáneamente ante señales nerviosas o hormonales.' },
-          { title: '3. Desintoxicación Química', desc: 'Las enzimas del citocromo P450 modifican muchos fármacos. A veces facilitan su eliminación y otras generan metabolitos más activos o tóxicos.' }
+          { title: '1. Síntesis de lípidos', desc: 'El retículo fabrica lípidos de membrana. Los lípidos neutros pueden acumularse entre sus dos capas y formar una gota que brota hacia el citosol.' },
+          { title: '2. Liberación y recaptación de calcio', desc: 'Una señal abre canales que dejan salir Ca²⁺ al citosol. Las bombas SERCA consumen ATP para devolver Ca²⁺ al interior del retículo y reponer la reserva.' },
+          { title: '3. Metabolismo de fármacos', desc: 'En células como los hepatocitos, los citocromos P450 modifican muchos fármacos. Esto puede facilitar su eliminación o producir compuestos más activos o tóxicos.' }
         ]
       },
       golgi: {
-        formula: 'Cara Cis (Entrada) ⟶ Glicosilación ⟶ Cara Trans (Envío)',
-        focusLocal: [0.8, -4.1, 2.2],
-        closeCam: [2.2, -3.1, 6.8],
-        closeTarget: [0.8, -4.1, 2.2],
+        formula: 'Entrada cis → modificación de azúcares → clasificación en la red trans',
+        closeCam: [-1.04, -5.32, 9.05],
+        closeTarget: [0.64, -4.12, 2.65],
         subLabels: [
-          { text: 'Cara Cis (Recepción RER)', pos: [0.3, -2.95, 2.6], color: '#38bdf8' },
-          { text: 'Cisternas Mediales (Azúcares)', pos: [1.55, -3.9, 2.9], color: '#f472b6' },
-          { text: 'Cara Trans (Clasificación)', pos: [0.75, -5.05, 2.9], color: '#fbbf24' },
-          { text: 'Vesícula Secretora Etiquetada', pos: [1.75, -5.65, 3.25], color: '#4ade80' }
+          { text: 'Cara cis · entrada', color: '#77d6f5' },
+          { text: 'Cisternas mediales', color: '#f5a9cc' },
+          { text: 'Red trans · clasificación', color: '#ffbd84' },
+          { text: 'Yema con clatrina', color: '#fff1b8' }
         ],
         steps: [
-          { title: '1. Entrada por la Cara Cis', desc: 'La carga procedente del retículo llega a la cara cis del Golgi, representada arriba en este modelo.' },
-          { title: '2. Modificación y Etiquetado', desc: 'En las cisternas, distintas enzimas añaden o retiran azúcares de las moléculas que atraviesan el Golgi.' },
-          { title: '3. Salida por la Cara Trans', desc: 'En la red trans se separan las rutas. La carga de secreción viaja hacia la superficie y muchas enzimas lisosomales pasan primero por endosomas.' }
+          { title: '1. Recepción en la cara cis', desc: 'La cara cis recibe carga procedente del retículo. La franja de color indica la cisterna activa y la ampliación muestra una proteína en su interior.' },
+          { title: '2. Modificación de azúcares', desc: 'Al madurar las cisternas, distintas enzimas recortan o añaden azúcares. Las ramificaciones unidas a la proteína representan esos cambios.' },
+          { title: '3. Clasificación en la red trans', desc: 'La red trans separa la carga por destino. Las yemas con clatrina pueden llevar enzimas lisosomales hacia endosomas. Otras rutas llevan proteínas a la superficie celular.' }
         ]
       },
       ribosomes: {
-        formula: 'Codón ARNm + ARNt (Aminoácido) ⟶ Cadena Proteica',
-        focusLocal: [-3.0, 3.4, 2.5],
-        closeCam: [-4.5, 4.3, 5.9],
-        closeTarget: [-3.0, 3.4, 2.5],
+        formula: 'ARNm 5′ → 3′ · Lectura en 40S · Enlace peptídico en 60S',
+        closeCam: [-1.87, 3.92, 5.34],
+        closeTarget: [-2.95, 3.49, 2.86],
         subLabels: [
-          { text: 'Subunidad Grande (60S)', pos: [-3.0, 4.05, 2.6], color: '#f472b6' },
-          { text: 'Subunidad Pequeña (40S)', pos: [-3.0, 2.95, 2.7], color: '#fbcfe8' },
-          { text: 'Hebra ARNm (Código)', pos: [-3.85, 3.45, 2.65], color: '#38bdf8' },
-          { text: 'Proteína Creciendo', pos: [-2.25, 4.15, 2.65], color: '#4ade80' }
+          { text: 'Subunidad mayor 60S', color: '#f8a4bd' },
+          { text: 'Subunidad menor 40S', color: '#fbcfe8' },
+          { text: 'ARNm compartido', color: '#78d6ff' },
+          { text: 'Cadena naciente', color: '#88e5b1' }
         ],
         steps: [
-          { title: '1. Lectura del Codón', desc: 'La subunidad 40S lee el ARNm (cinta cian) de tres en tres letras (codones) con exactitud.' },
-          { title: '2. Llegada del ARNt', desc: 'Cada molécula de ARNt (violeta) encaja su anticodón complementario y entrega el aminoácido correcto.' },
-          { title: '3. Enlace Peptídico', desc: 'La subunidad 60S une el aminoácido a la cadena verde creciente, que emerge del túnel plegándose en proteína.' }
+          { title: '1. Un mensaje, varios ribosomas', desc: 'Varios ribosomas recorren un mismo ARNm en sentido 5′ → 3′. Cada uno fabrica su propia cadena. El segmento resaltado marca un codón de tres nucleótidos.' },
+          { title: '2. Reconocimiento del codón', desc: 'En la subunidad 40S, el anticodón de un ARNt cargado se aparea con el codón del ARNm. En violeta se ve el ARNt con su aminoácido en el otro extremo.' },
+          { title: '3. La cadena se alarga', desc: 'El ARN ribosómico de la subunidad 60S cataliza el enlace peptídico. La cadena sale por un túnel de la 60S y el ribosoma avanza al siguiente codón.' }
         ]
       },
       lysosomes: {
-        formula: 'Bomba H⁺ (pH ≈ 4,5–5) + Hidrolasas ⟶ Reciclaje Celular',
-        focusLocal: [3.2, 3.6, 2.2],
-        closeCam: [5.0, 4.7, 5.6],
-        closeTarget: [3.2, 3.6, 2.2],
+        formula: 'Péptido + H₂O → péptido más corto + aminoácido',
+        closeCam: [4.84, 3.98, 4.74],
+        closeTarget: lysoConfigs[0].pos,
         subLabels: [
-          { text: 'Bomba V-ATPasa (Entra H⁺)', pos: [2.45, 4.15, 2.65], color: '#38bdf8' },
-          { text: 'Hidrolasas Ácidas Activas', pos: [3.35, 3.7, 2.9], color: '#f472b6' },
-          { text: 'Desecho / Patógeno', pos: [3.8, 3.9, 2.55], color: '#f97316' },
-          { text: 'Bloques Reciclados (Salida)', pos: [3.65, 2.85, 2.7], color: '#4ade80' }
+          { text: 'V-ATPasa · entrada de H⁺', color: '#77dcff' },
+          { text: 'Hidrolasa · peptidasa', color: '#ffa2bf' },
+          { text: 'Péptido en digestión', color: '#ffab60' },
+          { text: 'Salida de aminoácidos', color: '#73e7a6' }
         ],
         steps: [
-          { title: '1. Acidificación Interna', desc: 'La V-ATPasa consume ATP para introducir H⁺ en el lisosoma. El medio ácido permite que actúen las hidrolasas.' },
-          { title: '2. Digestión Enzimática', desc: 'Más de 50 hidrolasas ácidas atacan desechos, bacterias o mitocondrias viejas partiéndolas en moléculas simples.' },
-          { title: '3. Reciclaje al Citosol', desc: 'Los aminoácidos, azúcares y lípidos rescatados (esferas verdes) salen de vuelta al citoplasma para fabricar nuevas estructuras.' }
+          { title: '1. Acidificación del lisosoma', desc: 'La bomba azul usa la energía del ATP para transportar protones (H⁺) del citosol al interior del lisosoma. Así mantiene un pH cercano a 4,5–5.' },
+          { title: '2. Digestión del péptido', desc: 'El medio ácido favorece la acción de las hidrolasas. La peptidasa rosada usa agua para romper enlaces de la cadena naranja y liberar aminoácidos.' },
+          { title: '3. Reciclaje en el citosol', desc: 'Los aminoácidos verdes cruzan la membrana por un transportador específico. Una vez en el citosol, la célula puede reutilizarlos para sintetizar proteínas.' }
         ]
       },
       peroxisomes: {
         formula: 'Catalasa · 2 H₂O₂ → 2 H₂O + O₂',
-        focusLocal: [4.6, -3.5, 2.4],
-        closeCam: [6.8, -2.5, 5.6],
+        closeCam: [5.04, -3.34, 4.59],
         closeTarget: [4.6, -3.5, 2.4],
         subLabels: [
-          { text: 'H₂O₂ en la matriz', pos: [3.85, -3.1, 2.75], color: '#f87171' },
-          { text: 'Catalasa en la matriz', pos: [4.65, -3.45, 2.95], color: '#bef264' },
-          { text: 'Productos · H₂O y O₂', pos: [5.4, -3.85, 2.75], color: '#38bdf8' }
+          { text: 'H₂O₂ en la matriz', color: '#f87171' },
+          { text: 'Catalasa en la matriz', color: '#bef264' },
+          { text: 'Agua y oxígeno', color: '#38bdf8' }
         ],
         steps: [
-          { title: '1. Oxidación de Grasas', desc: 'Las enzimas oxidasas acortan ácidos grasos de cadena muy larga, generando peróxido de hidrógeno (H₂O₂, rojo) como subproducto.' },
+          { title: '1. Oxidación de Grasas', desc: 'Al oxidar ácidos grasos de cadena muy larga se genera H₂O₂. El rojo representa el oxígeno y el blanco, el hidrógeno.' },
           { title: '2. Neutralización en la Catalasa', desc: 'La catalasa de la matriz (verde lima) acelera la descomposición del H₂O₂.' },
           { title: '3. Liberación de Agua y Oxígeno', desc: 'Por cada dos moléculas de peróxido se forman dos de agua y una de oxígeno.' }
         ]
       },
       centrosome: {
-        formula: 'Centríolos 9×3 + γ-Tubulina ⟶ Crecimiento de Microtúbulos',
-        focusLocal: [1.3, 3.4, 1.5],
-        closeCam: [2.7, 4.6, 4.9],
+        formula: 'γ-TuRC + dímeros de α/β-tubulina → microtúbulo',
+        closeCam: [3.15, 5.02, 5.82],
         closeTarget: [1.3, 3.4, 1.5],
         subLabels: [
-          { text: 'Centríolo Madre (9 Tripletes)', pos: [0.85, 4.05, 1.85], color: '#facc15' },
-          { text: 'Centríolo Hijo (90°)', pos: [1.95, 3.1, 1.9], color: '#fde047' },
-          { text: 'Polimerización Tubulina (+)', pos: [1.5, 4.4, 2.15], color: '#22d3ee' }
+          { text: 'Centríolo madre', color: '#facc15' },
+          { text: 'Centríolo hijo', color: '#fde047' },
+          { text: 'Extremo + en crecimiento', color: '#65dcf2' },
+          { text: 'Anillo γ-TuRC', color: '#87e9e4' }
         ],
         steps: [
           { title: '1. Anillos de Nucleación', desc: 'La matriz pericentriolar rodea a los dos centríolos ortogonales con anillos de γ-tubulina que actúan como moldes.' },
-          { title: '2. Crecimiento de Microtúbulos', desc: 'Dímeros de α/β-tubulina (cian) se ensamblan en cadena extendiendo autopistas hacia la membrana plasmática.' },
+          { title: '2. Crecimiento de Microtúbulos', desc: 'El extremo − queda anclado al anillo γ-TuRC de la matriz dorada. El extremo + crece al incorporar dímeros de α/β-tubulina y puede acortarse al perderlos.' },
           { title: '3. División Celular (Mitosis)', desc: 'Los centrosomas, duplicados en interfase, organizan los polos del huso. Sus microtúbulos se unen a los cinetocoros y participan en la separación de las cromátidas.' }
         ]
       },
       cytoskeleton: {
         formula: 'ATP → pasos de la quinesina → transporte de la vesícula',
-        focusLocal: [0.2, 0.5, 3.9],
         closeCam: [0.6, 2.05, 9.1],
         closeTarget: [0.2, 1.0, 3.9],
         subLabels: [
-          { text: 'Microtúbulo', pos: [-0.95, 0.35, 4.0], color: '#22d3ee' },
-          { text: 'Quinesina · motor', pos: [0.2, 0.72, 4.1], color: '#fbbf24' },
-          { text: 'Vesícula · carga', pos: [0.25, 1.48, 4.15], color: '#f472b6' }
+          { text: 'Microtúbulo', color: '#22d3ee' },
+          { text: 'Quinesina · motor', color: '#fbbf24' },
+          { text: 'Vesícula · carga', color: '#f472b6' }
         ],
         steps: [
           { title: '1. Localiza el microtúbulo', desc: 'El tubo azul está formado por tubulina y mide unos 25 nm de diámetro. Su superficie sirve de apoyo a la proteína motora.' },
@@ -10089,450 +10184,750 @@ three/build/three.module.js:
     };
 
     const patchAnchor = channelPositions[0];
-    const patchRight = new THREE.Vector3().crossVectors(patchAnchor.dir, new THREE.Vector3(0.5, 0.2, 1)).normalize();
-    const patchNormal = new THREE.Vector3().crossVectors(patchRight, patchAnchor.dir).normalize();
-    const membraneFrame = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(patchRight, patchAnchor.dir, patchNormal));
-    const membraneMechanism = HOW_IT_WORKS.membrane;
-    membraneMechanism.focusLocal = membraneMechanism.closeTarget = patchAnchor.pos.toArray();
-    membraneMechanism.closeCam = patchAnchor.pos.clone().addScaledVector(patchAnchor.dir, 0.72).addScaledVector(patchNormal, 4.45).toArray();
-    const patchLabels = [[-0.62,0.5,0],[-0.68,0.05,0],[0,0.2,0],[0.75,1.2,0]];
-    membraneMechanism.subLabels.forEach((label, i) => {
-      label.pos = new THREE.Vector3(...patchLabels[i]).applyQuaternion(membraneFrame).add(patchAnchor.pos).toArray();
-    });
     // Build 3D Micro-Detail Mechanisms attached directly to each organelle!
     const microDetails = {}; // id -> { group, update(t, w) }
+
+    function labelAnchor(parent, x, y, z) {
+      const point = new THREE.Object3D();
+      point.position.set(x, y, z);
+      parent.add(point);
+      return point;
+    }
 
     function createMicroContainer(orgId, localPos) {
       const g = new THREE.Group();
       g.position.set(...localPos);
       g.visible = false;
-      g.scale.setScalar(0.001);
       organelleGroups[orgId].group.add(g);
       return g;
     }
 
-    // 1) NUCLEUS MICRO-DETAIL: RNA Polymerase + mRNA strand streaming through Nuclear Pore!
+    // Open the existing membranes at the two inspected channels. Clip the nearby
+    // triangles against the sides of a polygonal lumen, retaining their UVs and normals.
+    function openChannel(mesh, channel, radius) {
+      const geometry = mesh.geometry;
+      const {position, normal, uv} = geometry.attributes;
+      const xyz = Array.from(position.array), normals = Array.from(normal.array), uvs = Array.from(uv.array);
+      const faces = [], indices = geometry.index.array;
+      const center = channel.position;
+      const planes = Array.from({length: 16}, (_, i) => {
+        const a = Math.PI * i / 8;
+        return new THREE.Vector3(Math.cos(a), 0, Math.sin(a)).applyQuaternion(channel.quaternion);
+      });
+      const point = new THREE.Vector3();
+      function fan(vertices) {
+        for (let k = 2; k < vertices.length; k++) faces.push(vertices[0], vertices[k-1], vertices[k]);
+      }
+      function intersection(a, b, t) {
+        const index = xyz.length / 3;
+        for (const [buffer, size] of [[xyz, 3], [normals, 3], [uvs, 2]]) {
+          for (let c = 0; c < size; c++) buffer.push(THREE.MathUtils.lerp(buffer[a*size+c], buffer[b*size+c], t));
+        }
+        return index;
+      }
+      for (let k = 0; k < indices.length; k += 3) {
+        let triangle = [indices[k], indices[k+1], indices[k+2]];
+        if (point.fromBufferAttribute(position, triangle[0]).distanceToSquared(center) > 1.44) {
+          faces.push(...triangle);
+          continue;
+        }
+        for (const plane of planes) {
+          const inner = [], outer = [];
+          const distance = triangle.map(i => point.fromArray(xyz, i*3).sub(center).dot(plane) - radius);
+          for (let i = 0; i < triangle.length; i++) {
+            const j = (i+1) % triangle.length;
+            const outside = distance[i] > 0;
+            (outside ? outer : inner).push(triangle[i]);
+            if (outside !== (distance[j] > 0)) {
+              const node = intersection(triangle[i], triangle[j], distance[i] / (distance[i] - distance[j]));
+              outer.push(node);
+              inner.push(node);
+            }
+          }
+          fan(outer);
+          if (inner.length < 3) break;
+          triangle = inner;
+        }
+      }
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(xyz, 3));
+      geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+      geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geometry.setIndex(faces);
+    }
+
+    // 1) Use the pore on the retained left edge and a real chromosome 11 fibre.
     {
       const g = createMicroContainer('nucleus', [0, 0, 0]);
-      const polMesh = new THREE.Mesh(
-        domainGeometry(0.28),
-        new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.9, roughness: 0.2 })
-      );
-      g.add(polMesh);
-
-      const mrnaCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0.45, 0.45, 1.1),
-        new THREE.Vector3(1.1, 0.5, 1.65),
-        new THREE.Vector3(1.75, 0.35, 2.2),
-        new THREE.Vector3(2.45, 0.1, 2.85)
-      ]);
-      const mrnaRibbon = new THREE.Mesh(
-        new THREE.TubeGeometry(mrnaCurve, 32, 0.05, 8, false),
-        new THREE.MeshBasicMaterial({ color: 0xf472b6 })
-      );
-      g.add(mrnaRibbon);
-
-      const mrnaBeads = [];
-      const bGeo = new THREE.SphereGeometry(0.095, 10, 10);
-      const bMat = new THREE.MeshBasicMaterial({ color: 0xf9a8d4 });
-      for (let i = 0; i < 6; i++) {
-        const b = new THREE.Mesh(bGeo, bMat);
-        g.add(b);
-        mrnaBeads.push(b);
+      const pore = nucleusGroup.children.find(child => child.position.equals(nuclearPoreWorldPts.at(-1)));
+      const normal = pore.position.clone().normalize();
+      const thickness = pore.position.length() - (NUC_R - 0.16);
+      for (const layer of [nucShell, nucInnerShell]) openChannel(layer, pore, 0.112);
+      const lumen = pore.children.find(child => child.geometry === npcHoleGeo);
+      lumen.geometry = new THREE.CylinderGeometry(0.113, 0.113, thickness + 0.055, 16, 1, true);
+      lumen.material = new THREE.MeshStandardMaterial({color: 0x74472f, side: THREE.DoubleSide, roughness: 0.58});
+      lumen.position.y = -thickness / 2;
+      const innerRing = new THREE.Group();
+      innerRing.position.copy(pore.position).addScaledVector(normal, -thickness);
+      innerRing.quaternion.copy(pore.quaternion);
+      g.add(innerRing);
+      for (let sector = 0; sector < 8; sector++) {
+        const subunit = new THREE.Mesh(npcSubGeo, poreMat);
+        subunit.position.copy(pore.children[sector].position);
+        subunit.position.y = -0.018;
+        innerRing.add(subunit);
       }
 
-      const poreGlow = new THREE.Mesh(
-        new THREE.TorusGeometry(0.28, 0.06, 10, 20),
-        new THREE.MeshBasicMaterial({ color: 0xfde047 })
-      );
-      poreGlow.position.set(1.68, 0.36, 2.1);
-      poreGlow.lookAt(3.4, 0.7, 4.2);
-      g.add(poreGlow);
+      const fibre = chromosomeRecords[0].fibre;
+      const template = fibre.geometry.parameters.path;
+      const onTemplate = u => template.getPointAt(u).applyQuaternion(fibre.quaternion).add(fibre.position);
+      const polymerase = new THREE.Mesh(densityEnvelope([
+        [-0.09, 0.04, 0, 0.16, 0.14, 0.16], [0.09, 0.08, 0.02, 0.13, 0.13, 0.15],
+        [0.02,-0.09, 0, 0.2, 0.12, 0.13], [0.05, 0, -0.1, 0.12, 0.16, 0.12]
+      ], 17), new THREE.MeshStandardMaterial({color: 0x52c6e5, roughness: 0.48}));
+      g.add(polymerase);
 
+      // The processed molecule is free of polymerase before crossing the envelope.
+      const route = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.56, 0.79, 1.94), new THREE.Vector3(-1.01, 1.05, 1.72),
+        new THREE.Vector3(-1.39, 0.85, 1.26), innerRing.position.clone().addScaledVector(normal, -0.18),
+        innerRing.position.clone(), pore.position.clone(), pore.position.clone().addScaledVector(normal, 0.26),
+        pore.position.clone().add(new THREE.Vector3(-0.46, 0.16, 0.53)),
+        pore.position.clone().add(new THREE.Vector3(-0.73, -0.08, 0.75))
+      ]);
+      const rnaMaterial = new THREE.MeshStandardMaterial({color: 0xf286a9, roughness: 0.5, emissive: 0x662135, emissiveIntensity: 0.29});
+      const rna = new THREE.Mesh(new THREE.TubeGeometry(route, 88, 0.024, 8), rnaMaterial);
+      g.add(rna);
+      const coat = new THREE.InstancedMesh(domainGeometry(0.041, 5), new THREE.MeshStandardMaterial({color: 0xffb1c4}), 22);
+      coat.frustumCulled = false;
+      g.add(coat);
+      const stamp = new THREE.Object3D();
+      const transcript = labelAnchor(g, ...route.getPointAt(0.86).toArray());
       microDetails.nucleus = {
         group: g,
+        anchors: [polymerase, transcript, nucleolus, pore],
         update(t) {
-          polMesh.position.set(0.5 + Math.cos(t * 2.2) * 0.28, 0.45 + Math.sin(t * 2.2) * 0.22, 1.15);
-          polMesh.rotation.y = t * 2.5;
-          poreGlow.scale.setScalar(1 + 0.14 * Math.sin(t * 5));
-          mrnaBeads.forEach((b, idx) => {
-            const u = ((t * 0.38) + idx / 6) % 1;
-            b.position.copy(mrnaCurve.getPoint(u));
-          });
+          g.scale.setScalar(1);
+          const u = 0.78 + 0.045 * Math.sin(t * 0.93);
+          polymerase.position.copy(onTemplate(u));
+          polymerase.quaternion.setFromUnitVectors(upVec, template.getTangentAt(u).applyQuaternion(fibre.quaternion));
+          for (let i = 0; i < coat.count; i++) {
+            const f = (t * 0.19 + i / coat.count) % 1;
+            stamp.position.copy(route.getPointAt(f));
+            stamp.scale.setScalar(Math.min(1, f*42, (1-f)*42));
+            stamp.updateMatrix();
+            coat.setMatrixAt(i, stamp.matrix);
+          }
+          coat.instanceMatrix.needsUpdate = true;
         }
       };
     }
 
-    // 2) MITOCHONDRIA MICRO-DETAIL: ETC Complexes + Spinning ATP Synthase Turbines + H+ & ATP + mtDNA!
+    // Both the respiratory complexes and ATP synthases sit on the existing cristae.
     {
-      const g = createMicroContainer('mitochondria', [4.7, -0.6, 2.1]);
-      // Circular mtDNA ring inside matrix
-      const mtDna = new THREE.Mesh(
-        new THREE.TorusGeometry(0.32, 0.035, 10, 28),
-        new THREE.MeshBasicMaterial({ color: 0xf472b6 })
-      );
-      mtDna.position.set(-0.35, -0.45, 0.45);
-      mtDna.rotation.set(0.5, 0.4, 0);
-      g.add(mtDna);
-
-      // ETC Complexes I-IV (glowing cyan pills along cristae)
-      const etcMat = new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.9, roughness: 0.2 });
-      for (let i = 0; i < 4; i++) {
-        const comp = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.16, 8, 12), etcMat);
-        comp.position.set(-0.75 + i * 0.26, 0.22 * (i % 2 === 0 ? 1 : -0.6), 0.52);
-        g.add(comp);
-      }
-
-      // 3 Spinning Golden ATP Synthase Rotors!
-      const rotors = [];
-      const rotMat = new THREE.MeshPhysicalMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 1.0, roughness: 0.18 });
-      for (let r = 0; r < 3; r++) {
-        const rotor = new THREE.Group();
-        rotor.position.set(0.25 + r * 0.34, 0.15 - r * 0.12, 0.56);
-        const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.24, 8), rotMat);
-        const head = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), rotMat);
-        head.position.y = 0.16;
-        rotor.add(stalk, head);
-        g.add(rotor);
-        rotors.push(rotor);
-      }
-
-      // Pumping H+ protons & bursting ATP molecules
-      const protons = [];
-      const atps = [];
-      const hMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
-      const aMat = new THREE.MeshBasicMaterial({ color: 0x4ade80 });
-      for (let i = 0; i < 6; i++) {
-        const h = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), hMat);
-        const a = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), aMat);
-        g.add(h, a);
-        protons.push(h);
-        atps.push(a);
-      }
-
+      const g = new THREE.Group();
+      mitoMeshes[0].add(g);
+      g.visible = false;
+      const lobe = domainGeometry(0.049,7);
+      const complexes = [0x3cbecf, 0x5e9bc3, 0x2cacb1, 0x60d6e3].map((color,i) => {
+        const protein = new THREE.Group();
+        protein.position.copy(cristaSite(2*i+1,0.085));
+        const material = new THREE.MeshStandardMaterial({color,roughness:0.43});
+        const domains = [5,2,4,3][i];
+        for (let j=0; j<domains; j++) {
+          const part = new THREE.Mesh(lobe,material);
+          part.position.set(0.033*Math.cos(2*j),0.052*Math.sin(2*j),j*0.024);
+          part.rotation.set(j,0.4*i,j*2.2);
+          part.scale.z = 1.36;
+          protein.add(part);
+        }
+        g.add(protein);
+        return protein;
+      });
+      const gold = new THREE.MeshStandardMaterial({color:0xffd572,roughness:0.39,metalness:0.16});
+      const ochre = new THREE.MeshStandardMaterial({color:0xe58b35,roughness:0.44});
+      const synthases = [8,10,12].map(index => {
+        const enzyme = new THREE.Group();
+        enzyme.position.copy(cristaSite(index,0.078));
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.046,0.055,0.043,12),ochre);
+        base.rotation.x = Math.PI/2;
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.019,0.014,0.14,8),gold);
+        shaft.rotation.x = Math.PI/2;
+        shaft.position.z = 0.083;
+        enzyme.add(base,shaft);
+        // Six catalytic lobes stay fixed while the central rotor turns.
+        for (let j=0; j<6; j++) {
+          const a = j*Math.PI/3;
+          const sub = new THREE.Mesh(lobe,j%2 ? gold : ochre);
+          sub.position.set(0.055*Math.cos(a),0.055*Math.sin(a),0.136);
+          sub.rotation.z = a;
+          sub.scale.set(0.95,0.73,1.18);
+          enzyme.add(sub);
+        }
+        const rotor = new THREE.Mesh(lobe,gold);
+        rotor.scale.set(0.62,0.34,0.52);
+        rotor.position.z = 0.161;
+        enzyme.add(rotor);
+        g.add(enzyme);
+        return {enzyme,rotor};
+      });
+      const hGeo = new THREE.SphereGeometry(0.024,10,8);
+      const hMat = new THREE.MeshStandardMaterial({color:0xb4ffbd,emissive:0x3cad7f,roughness:0.26});
+      // Only complexes I, III and IV pump protons into the intermembrane space.
+      const streams = [0,2,3].map((index,i) => {
+        const protons = Array.from({length:3},() => {
+          const proton = new THREE.Mesh(hGeo,hMat);
+          g.add(proton);
+          return proton;
+        });
+        return {pump:complexes[index], ...synthases[i], protons};
+      });
+      const flow = labelAnchor(g,0,0,0);
       microDetails.mitochondria = {
-        group: g,
+        group:g,
+        anchors:[complexes[2],synthases[1].enzyme,flow],
+        attach(instance) {
+          instance.add(g);
+          this.anchors[3] = instance.children[instance.userData.dnaIndex];
+        },
         update(t) {
-          mtDna.rotation.z = t * 0.8;
-          rotors.forEach((r, idx) => { r.rotation.y = t * (6 + idx); });
-          protons.forEach((h, i) => {
-            const u = (t * 0.7 + i / 6) % 1;
-            h.position.set(-0.7 + (i % 4) * 0.25, -0.15 + u * 0.65, 0.58);
-          });
-          atps.forEach((a, i) => {
-            const u = (t * 0.55 + i / 6) % 1;
-            a.position.set(0.35 + (i % 3) * 0.28 + Math.sin(i * 2) * u * 0.6, 0.25 + u * 0.95, 0.58 + u * 0.5);
-            a.scale.setScalar(Math.sin(u * Math.PI) * 1.2);
+          const returning = STATE.activeHowStep === 2;
+          streams.forEach(({pump,enzyme,rotor,protons},i) => {
+            rotor.rotation.z = t*(returning ? 5.6 : 1.8);
+            const site = returning ? enzyme.position : pump.position;
+            const side = i%2 ? -1 : 1;
+            if (i===2) flow.position.set(site.x+0.08,site.y+0.09,site.z+0.24);
+            protons.forEach((h,j) => {
+              const phase = (t*0.43+j/3+i*0.13)%1;
+              const distance = returning ? phase : 1-phase;
+              h.position.copy(site);
+              h.position.x += 0.10*distance;
+              h.position.y += side*0.12*distance;
+              h.position.z += 0.32*distance;
+              h.scale.setScalar(Math.sin(phase*Math.PI));
+            });
           });
         }
       };
     }
 
-    // 3) PLASMA MEMBRANE MICRO-DETAIL: Magnified Phospholipid Bilayer Patch + Active Channel + Glycoprotein!
+    // 3) The cut exposes the existing first channel and both phospholipid leaflets.
     {
-      const g = createMicroContainer('membrane', patchAnchor.pos.toArray());
-      g.quaternion.copy(membraneFrame);
-      const pHeadMat = new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.7, roughness: 0.2 });
-      const pTailMat = new THREE.MeshBasicMaterial({ color: 0xfde68a });
-      const pHeadGeo = new THREE.SphereGeometry(0.13, 12, 10);
-      const pTailGeo = new THREE.CylinderGeometry(0.025, 0.025, 0.36, 6);
+      const channel = channelGroup.children[0];
+      const {pos, dir} = patchAnchor;
+      const g = createMicroContainer('membrane', pos.toArray());
+      g.quaternion.copy(channel.quaternion);
+      for (const layer of [memCutOuter, memCutInner, memFullOuter]) openChannel(layer, channel, 0.116);
+      const toCamera = new THREE.Vector3(-Math.sin(cutStart), 0, -Math.cos(cutStart));
+      const how = HOW_IT_WORKS.membrane;
+      how.closeTarget = pos.toArray();
+      how.closeCam = pos.clone().addScaledVector(dir, 0.86).addScaledVector(toCamera, 2.84).toArray();
 
-      // 2x7 phospholipid bilayer rows with central gap for protein channel
-      const lipids = [];
-      for (let x = -3; x <= 3; x++) {
-        if (x === 0) continue;
-        for (const side of [-1, 1]) {
-          const head = new THREE.Mesh(pHeadGeo, pHeadMat);
-          head.position.set(x * 0.3, side * 0.48, 0);
-          const t1 = new THREE.Mesh(pTailGeo, pTailMat);
-          t1.position.set(x * 0.3 - 0.04, side * 0.22, 0.03);
-          const t2 = new THREE.Mesh(pTailGeo, pTailMat);
-          t2.position.set(x * 0.3 + 0.04, side * 0.22, -0.03);
-          g.add(head, t1, t2);
-          lipids.push({ t1, t2, x });
-        }
+      // Keep the same glycoprotein and socket in the membrane at both zoom levels.
+      const glycoprotein = channelGroup.children[2];
+      const theta = Math.acos(dir.y) + 0.098, phi = cutStart + 0.095;
+      const outward = new THREE.Vector3(-Math.cos(phi)*Math.sin(theta), Math.cos(theta), Math.sin(phi)*Math.sin(theta));
+      glycoprotein.position.copy(outward).multiplyScalar(CELL_R - 0.18 + shellOffset(outward, CELL_R, 0.014, 0.55, 1.3));
+      glycoprotein.quaternion.setFromUnitVectors(upVec, outward);
+      const glycan = glycoprotein.children.find(child => child.geometry === sugarBeadGeo && child.position.y > 0.8);
+
+      const matrix = new THREE.Matrix4();
+      function onLipid(instances, index) {
+        instances.getMatrixAt(index, matrix);
+        const point = new THREE.Vector3().setFromMatrixPosition(matrix);
+        return labelAnchor(rimGroup, ...point.toArray());
       }
-
-      // Central gated protein channel
-      const gateMat = new THREE.MeshPhysicalMaterial({ color: 0x4ade80, emissive: 0x15803d, emissiveIntensity: 0.8, roughness: 0.22 });
-      const gateLeft = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.78, 8, 12), gateMat);
-      gateLeft.position.set(-0.18, 0, 0);
-      const gateRight = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.78, 8, 12), gateMat);
-      gateRight.position.set(0.18, 0, 0);
-      g.add(gateLeft, gateRight);
-
-      // Glycoprotein branching antenna on extracellular side
-      const glycoMat = new THREE.MeshBasicMaterial({ color: 0xf472b6 });
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.55, 8), glycoMat);
-      stem.position.set(0.75, 0.82, 0.1);
-      g.add(stem);
-      for (let b = 0; b < 3; b++) {
-        const sugar = new THREE.Mesh(new THREE.OctahedronGeometry(0.095, 0), glycoMat);
-        sugar.position.set(0.6 + b * 0.16, 1.15 + (b === 1 ? 0.12 : 0), 0.15);
-        g.add(sugar);
-      }
-
-      // Animated ions crossing through the central channel!
-      const ions = [];
-      for (let i = 0; i < 4; i++) {
-        const ion = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), new THREE.MeshBasicMaterial({ color: 0x74f5b8 }));
+      const index = Math.round(Math.acos(dir.y) * lipidCount / Math.PI - 0.5);
+      const head = onLipid(heads, (index - 3) * 2);
+      const tail = onLipid(tails, (index - 2) * 4 + 2);
+      const ionMaterial = new THREE.MeshStandardMaterial({color: 0xffd581, roughness: 0.31, emissive: 0x905b17, emissiveIntensity: 0.26});
+      const ionShape = new THREE.IcosahedronGeometry(0.034, 2);
+      const ions = Array.from({length: 3}, () => {
+        const ion = new THREE.Mesh(ionShape, ionMaterial);
         g.add(ion);
-        ions.push(ion);
-      }
-
-
+        return ion;
+      });
       microDetails.membrane = {
         group: g,
+        anchors: [head, tail, channel.children[4], glycan],
         update(t) {
-          const open = 0.238 + 0.012 * Math.sin(t * 3.5);
-          gateLeft.position.x = -open;
-          gateRight.position.x = open;
-          lipids.forEach((l) => {
-            l.t1.rotation.z = Math.sin(t * 4 + l.x) * 0.14;
-            l.t2.rotation.z = -Math.sin(t * 4 + l.x) * 0.14;
-          });
-          ions.forEach((ion, idx) => {
-            const u = (t * 0.55 + idx * 0.25) % 1;
-            const y = 1.1 - u * 2.2;
-            ion.position.set(0, y, 0.08);
+          g.scale.setScalar(1);
+          ions.forEach((ion, i) => {
+            const f = (t * 0.46 + i / ions.length) % 1;
+            ion.position.y = (0.5 - f) * 1.52;
+            ion.scale.setScalar(Math.min(1, f * 9, (1 - f) * 9));
           });
         }
       };
     }
 
-    // 4) RER MICRO-DETAIL: Docked Ribosome + Translocon + Folding Nascent Polypeptide + COPII Bud!
+    // Microscope overlays share the same surfaces, ribosomes and buds as the atlas.
     {
-      const g = createMicroContainer('rer', [-3.8, 0.4, 1.4]);
-      const trans = new THREE.Mesh(
-        new THREE.TorusGeometry(0.24, 0.075, 10, 20),
-        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
-      );
-      trans.rotation.x = Math.PI / 2;
-      trans.position.set(0, 0.25, 0.45);
-      const ribBig = new THREE.Mesh(
-        domainGeometry(0.28),
-        new THREE.MeshPhysicalMaterial({ color: 0xf472b6, emissive: 0xbe185d, emissiveIntensity: 0.75 })
-      );
-      ribBig.position.set(0, 0.65, 0.45);
-      g.add(trans, ribBig);
-
-      const lumenTrace=newPeptideTrace(g,new THREE.Vector3(0,0.25,0.45),new THREE.Vector3(0.20,-1.05,0));
-      // Budding COPII golden vesicle
-      const copVes = new THREE.Mesh(
-        new THREE.SphereGeometry(0.24, 16, 14),
-        new THREE.MeshPhysicalMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.8 })
-      );
-      g.add(copVes);
-
-      microDetails.rer = {
-        group: g,
-        update(t) {
-          ribBig.scale.setScalar(1 + 0.06 * Math.sin(t * 5));
-          growTrace(lumenTrace,t);
-          const bu = (t * 0.35) % 1;
-          copVes.position.set(0.6 + bu * 0.85, -0.75 - bu * 0.3, 0.55 + bu * 0.35);
-          copVes.scale.setScalar(0.5 + Math.sin(bu * Math.PI) * 0.7);
+      const vec = (x, y, z) => new THREE.Vector3(x, y, z);
+      const stain = color => new THREE.MeshStandardMaterial({color, roughness:0.54});
+      function filament(parent, points, radius, material) {
+        const path = new THREE.CatmullRomCurve3(points);
+        const mesh = new THREE.Mesh(new THREE.TubeGeometry(path, Math.max(16, points.length * 3), radius, 8, false), material);
+        parent.add(mesh);
+        return mesh;
+      }
+      function sectionMaterial(color) {
+        // Show only the lumen contents in projection through the overlying membrane.
+        return new THREE.MeshStandardMaterial({color, roughness:0.62, transparent:true,
+          opacity:0.93, depthWrite:false, depthTest:false});
+      }
+      function phase(t) {
+        return STATE.manualStepLock >= 0 ? STATE.manualStepLock : Math.floor(t / 4.2) % 3;
+      }
+      function socket(parent, center, normal, radius, color) {
+        const housing = new THREE.Group();
+        housing.position.copy(center);
+        housing.quaternion.setFromUnitVectors(vec(0, 0, 1), normal);
+        const lobe = domainGeometry(radius * .47, 7), material = stain(color);
+        for (let i = 0; i < 6; i++) {
+          const a = i * Math.PI / 3;
+          const piece = new THREE.Mesh(lobe, material);
+          piece.position.set(radius * Math.cos(a), radius * Math.sin(a), 0);
+          piece.rotation.z = a + Math.PI / 2;
+          piece.scale.z = 1.65;
+          housing.add(piece);
         }
-      };
+        parent.add(housing);
+        return housing;
+      }
+
+      // The outer sheet already carries the two instanced subunits and an exit bud.
+      {
+        const g = createMicroContainer('rer', [0, 0, 0]);
+        const sheet = rerGroup.children[4], exit = rerGroup.children.find(m => m.material === rerCopMat);
+        const dock = rerRiboPositions[4 * 84 + 7];
+        const surface = dock.pos.clone().addScaledVector(dock.dir, -.045);
+        const channel = socket(g, surface, dock.dir, .115, 0x55c8e0);
+        const mRNA = dock.pos.clone().addScaledVector(dock.dir, .055);
+        mRNA.y += .025;
+        const tangent = rerLayerCurves[4].getTangent(.125);
+        const strand = filament(g, [-.34, -.16, 0, .17, .35].map((d, i) => {
+          const p = mRNA.clone().addScaledVector(tangent, d);
+          p.y += .046 * Math.sin((i - 2) * 1.8);
+          return p;
+        }), .017, stain(0x6ecdee));
+        // Interpolate between the opposite walls at the docking site, then follow the lumen.
+        const wall = sheet.geometry.attributes.position;
+        const inside = vec().fromBufferAttribute(wall, 8 * 17 + 6).lerp(surface, .5);
+        const lumen = [surface, inside];
+        for (let i = 1; i <= 22; i++) {
+          const u = i / 22;
+          const center = rerLayerCurves[4].getPoint(.125 + .035 * u);
+          center.y += .63 - u * 1.15;
+          center.addScaledVector(tangent, .088 * Math.sin(17 * u));
+          center.addScaledVector(dock.dir, .052 * Math.sin(19 * u));
+          lumen.push(center);
+        }
+        const peptide = filament(g, lumen, .035, sectionMaterial(0x65e9ab));
+        peptide.renderOrder = 6;
+        const tracePoint = labelAnchor(g, ...inside.toArray());
+        const coat = new THREE.Group();
+        coat.position.copy(exit.position);g.add(coat);
+        const surfaceOfBud = rerLayerCurves[4].getPoint(.16);
+        surfaceOfBud.y -= .52;
+        g.add(stickBetween(surfaceOfBud, exit.position, .085, rerCopMat));
+        const vertices = [], coatMat = stain(0xffdd99);
+        for (let axis = 0; axis < 3; axis++) {
+          for (const a of [-.15, .15]) for (const b of [-.15, .15]) {
+            vertices.push(axis === 0 ? vec(0, a, b) : axis === 1 ? vec(a, 0, b) : vec(a, b, 0));
+          }
+        }
+        for (const [i, a] of vertices.entries()) for (const b of vertices.slice(i + 1)) {
+          if (a.distanceTo(b) < .22) coat.add(stickBetween(a, b, .013, coatMat));
+        }
+        microDetails.rer = {
+          group:g, anchors:[labelAnchor(rerGroup, ...mRNA.toArray()), channel, tracePoint, exit],
+          update(t) {
+            g.scale.setScalar(1);
+            const stage = phase(t), progress = (t / 4.2) % 1;
+            const length = stage === 0 ? .20 : stage === 1 ? .20 + .80 * progress : 1;
+            const faces = peptide.geometry.index.count;
+            peptide.geometry.setDrawRange(0, Math.floor(faces * length / 48) * 48);
+            peptide.geometry.parameters.path.getPointAt(length * .90, tracePoint.position);
+            strand.material.emissive.setHex(stage === 0 ? 0x155578 : 0);
+            coatMat.emissive.setHex(stage === 2 ? 0x945612 : 0);
+          }
+        };
+      }
+
+      // Two exposed membrane sites are sampled directly from the curved REL tubules.
+      {
+        const g = createMicroContainer('ser', [0, 0, 0]);
+        const tubes = serGroup.children.filter(m => m.material === serMat && m.geometry.type === 'BufferGeometry');
+        const droplets = serGroup.children.filter(m => m.material === lipidDropMat);
+        function tubularSite(branch, row) {
+          const {position, normal} = tubes[branch].geometry.attributes;
+          let front = row * 13;
+          for (let j = 1; j < 12; j++) {
+            const k = row * 13 + j;
+            if (position.getZ(k) > position.getZ(front)) front = k;
+          }
+          return {point:vec().fromBufferAttribute(position, front), normal:vec().fromBufferAttribute(normal, front).normalize()};
+        }
+        const release = tubularSite(1, 24), uptake = tubularSite(4, 10), enzyme = tubularSite(0, 15);
+        const channel = socket(g, release.point, release.normal, .122, 0x62cddd);
+        const pump = socket(g, uptake.point, uptake.normal, .119, 0xb69ada);
+        const head = new THREE.Mesh(domainGeometry(.12), stain(0xd2b6eb));
+        head.position.set(.09, .05, .10);pump.add(head);
+        const p450 = new THREE.Mesh(domainGeometry(.20), stain(0xc583b3));
+        p450.position.copy(enzyme.point).addScaledVector(enzyme.normal, .094);
+        p450.quaternion.setFromUnitVectors(vec(0,0,1), enzyme.normal);
+        g.add(p450);
+        const heme = new THREE.Mesh(new THREE.TorusGeometry(.074, .018, 7, 12), stain(0x923747));
+        heme.position.z = .145;p450.add(heme);
+        const path = new THREE.CatmullRomCurve3([
+          release.point.clone().addScaledVector(release.normal, -.11), release.point,
+          release.point.clone().addScaledVector(release.normal, .45),
+          uptake.point.clone().addScaledVector(uptake.normal, .48), uptake.point,
+          uptake.point.clone().addScaledVector(uptake.normal, -.11)
+        ]);
+        const ionGeo = new THREE.IcosahedronGeometry(.040, 1), ionMat = stain(0xffd789);
+        const ions = Array.from({length:5}, () => {
+          const ion = new THREE.Mesh(ionGeo, ionMat);g.add(ion);return ion;
+        });
+        const drop = droplets[2];
+        const collar = new THREE.Mesh(new THREE.TorusGeometry(.155, .021, 7, 28), stain(0xf4b964));
+        const neck = vec(...serBranches[4].at(-1));
+        collar.position.copy(neck).lerp(drop.position,.48);
+        collar.quaternion.setFromUnitVectors(vec(0,0,1),drop.position.clone().sub(neck).normalize());g.add(collar);
+        microDetails.ser = {
+          group:g, anchors:[drop, channel, p450, head],
+          update(t) {
+            g.scale.setScalar(1);
+            const stage = phase(t);
+            collar.scale.setScalar(stage === 0 ? 1 + .10 * Math.sin(3 * t) : 1);
+            p450.material.emissive.setHex(stage === 2 ? 0x682346 : 0);
+            ions.forEach((ion, i) => {
+              const u = (t * .32 + i / ions.length) % 1;
+              path.getPointAt(u, ion.position);
+              ion.scale.setScalar((stage === 1 ? 1.35 : .73) * Math.min(1, u * 10, (1 - u) * 10));
+            });
+          }
+        };
+      }
+
+      // A single projected glycoprotein follows successive cisternae, not a free path through the stack.
+      {
+        const g = createMicroContainer('golgi', [0, 0, 0]);
+        const sacs = golgiGroup.children.filter(m => m.geometry?.type === 'BufferGeometry');
+        const exit = golgiGroup.children.find(m => m.children.some(c => c.material === clathrinCageMat));
+        const edge = (sac, row) => vec().fromBufferAttribute(sac.geometry.attributes.position, row * 17);
+        const bands = sacs.map((sac, i) => {
+          const points = Array.from({length:33}, (_, k) => edge(sac, 6 + k));
+          return filament(g, points, .024, stain([0x73d0e7, 0x73d0e7, 0xe999ca, 0xe999ca, 0xe999ca, 0xf49d6b, 0xf49d6b][i]));
+        });
+        const cargo = new THREE.Group();g.add(cargo);
+        const backbone = Array.from({length:21}, (_, i) => vec((i - 10) * .024, .069 * Math.sin(.85 * i), .065 * Math.cos(.85 * i)));
+        const protein = filament(cargo, backbone, .032, sectionMaterial(0x66e4ca));
+        protein.renderOrder = 6;
+        const branch = sectionMaterial(0xfff2c0), sugar = sectionMaterial(0xd58acb);
+        const sugarSites = [vec(-.025,.12,.06), vec(.08,.20,.04), vec(-.145,.20,.03)];
+        const sugars = sugarSites.map((site,i) => {
+          const group = new THREE.Group(), node = new THREE.Mesh(new THREE.OctahedronGeometry(.056), sugar);
+          node.position.copy(site);
+          const bond = stickBetween(i ? sugarSites[0] : backbone[10], site, .015, branch);
+          node.renderOrder = 8;bond.renderOrder = 7;
+          group.add(bond,node);cargo.add(group);return group;
+        });
+        const face = (i,row) => labelAnchor(sacs[i], ...edge(sacs[i],row).toArray());
+        microDetails.golgi = {
+          group:g, anchors:[face(0,13), face(3,28), face(6,23), exit],
+          update(t) {
+            g.scale.setScalar(1);
+            const stage = phase(t), u = (t / 4.2) % 1;
+            const total = [2,3,2][stage], i = [0,2,5][stage] + Math.floor(total * u);
+            bands.forEach((band,j) => band.visible = j === i);
+            const f = (total * u) % 1;
+            const row = 16 + 12 * (i % 2 ? 1 - f : f);
+            const a = Math.floor(row);
+            cargo.position.copy(edge(sacs[i],a)).lerp(edge(sacs[i],a+1),row-a);
+            cargo.position.z -= .12;
+            sugars.forEach((s,j) => s.visible = j < (i < 2 ? 1 : i < 4 ? 2 : 3));
+          }
+        };
+      }
+
+      // Follow a real ribosome on the first polysome. Its existing mRNA and subunits stay in place.
+      {
+        const poly = riboGroup.children[0], rib = poly.children[2];
+        const [large, , small, peptide] = rib.children;
+        const thread = poly.children[0].geometry.parameters.path;
+        const g = createMicroContainer('ribosomes', [0,0,0]);
+        rib.add(g);
+        const codon = filament(g, [.279, .29, .30, .31, .321].map(u => thread.getPoint(u).sub(rib.position)), .031, sectionMaterial(0x86ebff));
+        codon.renderOrder = 6;
+        const trna = new THREE.Group();g.add(trna);
+        const rna = stain(0xc293ed);
+        const arm = [vec(0,0,0),vec(.006,.012,.09),vec(.057,.047,.16),vec(.124,.122,.15),vec(.12,.165,.084)];
+        filament(trna,arm,.019,rna);
+        filament(trna,[arm[1],vec(-.047,.04,.126),vec(-.015,.086,.156),arm[2]],.014,rna);
+        const amino = peptideUnit(stain(0xffc375),.16);
+        amino.position.copy(arm.at(-1));trna.add(amino);
+        const tip = peptide.geometry.parameters.path.getPoint(1);
+        const extension = new THREE.Group();extension.position.copy(tip);extension.scale.setScalar(.37);g.add(extension);
+        const growing = newPeptideTrace(extension,vec(0,0,0),vec(.25,.53,.09));
+        microDetails.ribosomes = {
+          group:g, anchors:[large,small,labelAnchor(poly,...thread.getPoint(.408).toArray()),extension],
+          attach(instance) {
+            const active = instance.children[2];
+            active.add(g);
+            this.anchors[0] = active.children[0];
+            this.anchors[1] = active.children[2];
+            instance.add(this.anchors[2]);
+          },
+          update(t) {
+            g.scale.setScalar(1);
+            const stage = phase(t), u = (t / 4.2) % 1;
+            const shift = stage === 1 ? .011 * (1 - u) : stage === 2 ? -.020 * u : .011;
+            thread.getPoint(.30 + shift,trna.position).sub(rib.position);
+            trna.rotation.z = -.42 + .48 * u;
+            trna.visible = stage !== 0;
+            amino.visible = stage === 1 || u < .14;
+            codon.material.opacity = stage === 0 ? .97 : .56;
+            growing.visible = stage === 2;
+            if (growing.visible) growTrace(growing, u * 3.99);
+          }
+        };
+      }
     }
 
-    // 5) SER MICRO-DETAIL: Lipid Droplets + Calcium Ca2+ Sparks!
+    // 8) Lysosomal transport and hydrolysis, in the frame of the cutaway vesicle.
     {
-      const g = createMicroContainer('ser', [0, 0, 0]);
-      const drops = [];
-      const caSparks = [];
-      const dMat = new THREE.MeshPhysicalMaterial({ color: 0x4ade80, emissive: 0x15803d, emissiveIntensity: 0.85 });
-      const cMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+      const vesicle = lysoMeshes[0], radius = lysoConfigs[0].r;
+      const pumps = vesicle.children.filter(obj => obj.isGroup && obj.children[0]?.material === vAtpMat);
+      const pump = pumps.reduce((a,b) => a.position.z > b.position.z ? a : b);
+      let radiusScale = 1;
+      const g = new THREE.Group();
+      g.visible = false;
+      vesicle.add(g);
+
+      // Use the existing V-ATPase nearest the open face. Its catalytic head
+      // faces the cytosol, and protons enter through the membrane sector.
+      const motor = new THREE.Group();
+      motor.position.copy(pump.position);
+      motor.quaternion.copy(pump.quaternion);
+      g.add(motor);
+      const lobe = domainGeometry(0.036, 7);
+      const lightBlue = new THREE.MeshStandardMaterial({color:0x80d4ed,roughness:0.42});
       for (let i = 0; i < 6; i++) {
-        const d = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), dMat);
-        const c = new THREE.Mesh(new THREE.OctahedronGeometry(0.1, 0), cMat);
-        g.add(d, c);
-        drops.push(d);
-        caSparks.push(c);
+        const angle = i * Math.PI / 3;
+        const unit = new THREE.Mesh(lobe, i % 2 ? vAtpMat : lightBlue);
+        unit.position.set(0.063*Math.cos(angle),0.13,0.063*Math.sin(angle));
+        unit.scale.y = 1.47;
+        unit.rotation.y = -angle;
+        motor.add(unit);
       }
-      microDetails.ser = {
-        group: g,
-        update(t) {
-          drops.forEach((d, i) => {
-            const u = (t * 0.4 + i / 6) % 1;
-            d.position.set(-0.9 + Math.cos(i * 1.4) * 0.9, -0.4 + u * 0.8, 0.6 + Math.sin(i * 1.7) * 0.5);
-            d.scale.setScalar(0.6 + Math.sin(u * Math.PI) * 0.8);
-          });
-          caSparks.forEach((c, i) => {
-            const u = (t * 0.85 + i / 6) % 1;
-            c.position.set(-0.2 + Math.sin(i * 2.1) * 1.1, -0.7 + Math.cos(i * 1.8) * 0.8, 0.5 + u * 0.9);
-            c.scale.setScalar(Math.sin(u * Math.PI) * 1.3);
-          });
-        }
-      };
-    }
+      const outward = pump.position.clone().normalize();
+      const lateral = new THREE.Vector3(0.54,0.12,0.84);
+      lateral.addScaledVector(outward,-lateral.dot(outward)).normalize();
+      const protonPath = new THREE.CatmullRomCurve3([
+        [0.19,0.20], [0.09,0.12], [0.035,0.072], [-0.055,0.052], [-0.15,0.09], [-0.33,0.18]
+      ].map(([height,offset]) => pump.position.clone().addScaledVector(outward,height).addScaledVector(lateral,offset)));
+      const ionShape = new THREE.SphereGeometry(0.024,12,10);
+      const ionMaterial = new THREE.MeshStandardMaterial({color:0xc4f6ff,emissive:0x278db5,roughness:0.29});
+      const protons = Array.from({length:4},() => new THREE.Mesh(ionShape,ionMaterial));
+      g.add(...protons);
 
-    // 6) GOLGI MICRO-DETAIL: Directional Cis (Cyan) -> Medial Glycosylation (Pink) -> Trans (Gold/Green)!
-    {
-      const g = createMicroContainer('golgi', [0, 0, 0]);
-      const cargo = [];
-      for (let i = 0; i < 9; i++) {
-        const m = new THREE.Mesh(
-          domainGeometry(0.15,8),
-          new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness:0.5 })
-        );
-        g.add(m);
-        cargo.push(m);
-      }
-      const cCis = new THREE.Color(0x38bdf8);
-      const cMed = new THREE.Color(0xf472b6);
-      const cTrans = new THREE.Color(0x4ade80);
-      microDetails.golgi = {
-        group: g,
-        update(t) {
-          cargo.forEach((m, i) => {
-            const u = (t * 0.28 + i / 9) % 1;
-            const y = 1.5 - u * 3.2;
-            const x = Math.sin(u * Math.PI * 3 + i) * 0.95;
-            const z = 0.65 + u * 0.5;
-            m.position.set(x, y, z);
-            if (u < 0.5) m.material.color.lerpColors(cCis, cMed, u * 2);
-            else m.material.color.lerpColors(cMed, cTrans, (u - 0.5) * 2);
-            m.scale.setScalar(0.85 + 0.35 * Math.sin(u * Math.PI));
-          });
-        }
-      };
-    }
+      const v = (x,y,z) => new THREE.Vector3(x,y,z);
+      const cleft = v(0.32,0.01,0.30);
+      const enzyme = new THREE.Mesh(enzGeo,new THREE.MeshPhysicalMaterial({color:0xe55284,roughness:0.47,clearcoat:0.22}));
+      enzyme.position.set(0.29,-0.01,0.25);
+      enzyme.scale.set(1.15,1.24,1.12);
+      g.add(enzyme);
+      const peptide = new THREE.CatmullRomCurve3([
+        v(0.04,0.05,0.16),v(-0.05,0.08,0.29),v(0.01,0.21,0.35),v(0.17,0.19,0.36),v(0.26,0.12,0.33),cleft
+      ]);
+      const segments = 48, sides = 8;
+      const chain = new THREE.Mesh(new THREE.TubeGeometry(peptide,segments,0.021,sides,false),
+        new THREE.MeshStandardMaterial({color:0xff9c42,roughness:0.43}));
+      g.add(chain);
 
-    // 7) RIBOSOME MICRO-DETAIL: Magnified 60S+40S Translating mRNA + tRNA + Polypeptide Chain!
-    {
-      const g = createMicroContainer('ribosomes', [-3.0, 3.4, 2.5]);
-      const sub60 = new THREE.Mesh(
-        domainGeometry(0.42),
-        new THREE.MeshPhysicalMaterial({ color: 0xf472b6, emissive: 0x9d174d, emissiveIntensity: 0.6, roughness: 0.25 })
-      );
-      sub60.scale.set(1.2, 0.92, 0.95);
-      sub60.position.set(0, 0.28, 0);
-      const sub40 = new THREE.Mesh(
-        domainGeometry(0.32),
-        new THREE.MeshPhysicalMaterial({ color: 0xfbcfe8, emissive: 0xdb2777, emissiveIntensity: 0.5, roughness: 0.25 })
-      );
-      sub40.scale.set(1.25, 0.72, 0.9);
-      sub40.position.set(0, -0.25, 0.05);
-
-      const mrnaBar = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.055, 0.055, 2.1, 10),
-        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
-      );
-      mrnaBar.rotation.z = Math.PI / 2;
-      mrnaBar.position.set(0, -0.02, 0.12);
-
-      const trna = new THREE.Mesh(
-        new THREE.CapsuleGeometry(0.08, 0.34, 8, 10),
-        new THREE.MeshBasicMaterial({ color: 0xc084fc })
-      );
-      g.add(sub60, sub40, mrnaBar, trna);
-
-      const emergingTrace=newPeptideTrace(g,new THREE.Vector3(0.12,0.50,0.21),new THREE.Vector3(0.85,0.60,0.12));
-      microDetails.ribosomes = {
-        group: g,
-        update(t) {
-          const u = (t * 0.65) % 1;
-          trna.position.set(0.35 - u * 0.7, 0.05 + Math.sin(u * Math.PI) * 0.22, 0.28);
-          mrnaBar.position.x = -0.25 + ((t * 0.5) % 0.5);
-          growTrace(emergingTrace,t);
-        }
-      };
-    }
-
-    // 8) LYSOSOME MICRO-DETAIL: V-ATPase H+ Pumps + Acid Hydrolases Dismantling Debris into Recycled Nutrients!
-    {
-      const g = createMicroContainer('lysosomes', [3.2, 3.6, 2.2]);
-      const pump = new THREE.Mesh(
-        new THREE.TorusGeometry(0.18, 0.055, 10, 18),
-        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
-      );
-      pump.position.set(-0.62, 0.22, 0.35);
-      pump.lookAt(-1.4, 0.5, 0.8);
-      g.add(pump);
-
-      const debris = new THREE.Mesh(
-        new THREE.DodecahedronGeometry(0.24, 0),
-        new THREE.MeshBasicMaterial({ color: 0xf97316 })
-      );
-      g.add(debris);
-
-      const nutrients = [];
-      const nMat = new THREE.MeshBasicMaterial({ color: 0x4ade80 });
+      // Export through the intact membrane just beside the opposite cut face.
+      const phi = cutStart + 0.055, theta = 2.2;
+      const exitDir = v(-Math.cos(phi)*Math.sin(theta),Math.cos(theta),Math.sin(phi)*Math.sin(theta));
+      const gate = new THREE.Group();
+      gate.position.copy(exitDir).multiplyScalar(radius*0.92);
+      gate.quaternion.setFromUnitVectors(upVec,exitDir);
+      const gateMat = new THREE.MeshStandardMaterial({color:0x329e79,roughness:0.44});
       for (let i = 0; i < 6; i++) {
-        const n = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), nMat);
-        g.add(n);
-        nutrients.push(n);
+        const angle = i * Math.PI / 3;
+        const helix = new THREE.Mesh(lobe,gateMat);
+        helix.position.set(0.061*Math.cos(angle),0,0.061*Math.sin(angle));
+        helix.scale.set(0.83,3.7,0.83);
+        helix.rotation.set(0.13,-angle,0);
+        gate.add(helix);
       }
+      g.add(gate);
+      const aaMat = new THREE.MeshStandardMaterial({color:0x82ed9d,roughness:0.4});
+      const products = [v(0.31,-0.14,0.28),v(0.25,-0.22,0.19),v(0.37,-0.17,0.08),v(0.28,-0.31,0.10)].map(point => {
+        const unit = peptideUnit(aaMat);
+        g.add(unit);
+        const route = new THREE.CatmullRomCurve3([point,...[0.67,0.92,1.15,1.49].map(r => exitDir.clone().multiplyScalar(radius*r))]);
+        return {unit,point,route};
+      });
 
       microDetails.lysosomes = {
         group: g,
+        anchors: [labelAnchor(motor,0,0.13,0),enzyme,labelAnchor(g,...peptide.getPointAt(0.49).toArray()),gate],
+        attach(instance = lysoMeshes[0]) {
+          const index = lysoMeshes.indexOf(instance);
+          if (index < 0 || g.parent === instance) return;
+          instance.add(g);
+          radiusScale = lysoConfigs[index].r / radius;
+          g.scale.setScalar(radiusScale);
+          // Each vesicle has the same V₁ head size, independent of its radius.
+          motor.scale.setScalar(1/radiusScale);
+        },
         update(t) {
-          const cycle = (t * 0.4) % 1;
-          debris.position.set(0.15, 0.05, 0.2);
-          debris.rotation.set(t * 2, t * 1.5, 0);
-          debris.scale.setScalar(1.1 - cycle * 0.7);
-          nutrients.forEach((n, i) => {
-            const u = (t * 0.5 + i / 6) % 1;
-            const ang = i * 1.05;
-            n.position.set(Math.cos(ang) * u * 1.15, -0.15 - u * 0.75, 0.3 + Math.sin(ang) * u * 0.5);
-            n.scale.setScalar(Math.sin(u * Math.PI) * 1.15);
+          // The membrane already has its final radius during the zoom.
+          g.scale.setScalar(radiusScale);
+          const step = STATE.manualStepLock >= 0 ? STATE.manualStepLock : Math.floor(t/4.2)%3;
+          const phase = (t/4.2)%1;
+          protons.forEach((ion,i) => {
+            const u = (t*0.55+i/protons.length)%1;
+            protonPath.getPointAt(u,ion.position);
+            ion.scale.setScalar(Math.sin(Math.PI*u)**0.4);
+          });
+          const digested = step === 1 ? phase : step === 2 ? 1 : 0;
+          const cut = Math.floor(segments*0.38*digested);
+          chain.geometry.setDrawRange(cut*sides*6,(segments-cut)*sides*6);
+          enzyme.rotation.z = 0.38 + 0.14*Math.sin(digested*products.length*2*Math.PI);
+          products.forEach(({unit,point,route},i) => {
+            const released = THREE.MathUtils.smoothstep(digested*products.length-i,0,1);
+            const exportProgress = step === 2 ? THREE.MathUtils.smoothstep(phase-i*0.16,0,0.5) : 0;
+            unit.visible = released > 0 && exportProgress < 1;
+            if (!unit.visible) return;
+            if (step === 2) route.getPointAt(exportProgress,unit.position);
+            else unit.position.lerpVectors(cleft,point,released);
+            unit.rotation.set(i*0.9,t*0.8+i,0.5);
+            unit.scale.setScalar(0.19*released*(1-THREE.MathUtils.smoothstep(exportProgress,0.82,1)));
           });
         }
       };
     }
 
-    // 9) PEROXISOME MICRO-DETAIL: Red H2O2 Entering Catalase Core -> Blue H2O + Cyan O2 Exiting!
+    // Consecutive catalytic reactions take place within the peroxisomal matrix.
     {
-      const g = createMicroContainer('peroxisomes', [4.6, -3.5, 2.4]);
-      const toxics = [];
-      const cleans = [];
-      const toxMat = new THREE.MeshBasicMaterial({ color: 0xf87171 });
-      const clnMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-      for (let i = 0; i < 5; i++) {
-        const tx = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), toxMat);
-        const cl = new THREE.Mesh(new THREE.SphereGeometry(0.095, 10, 8), clnMat);
-        g.add(tx, cl);
-        toxics.push(tx);
-        cleans.push(cl);
+      const peroxisome = peroxGroup.children[0];
+      const g = new THREE.Group();
+      peroxisome.add(g);
+      g.visible = false;
+      const oxygen = new THREE.MeshStandardMaterial({color:0xf34a48,roughness:0.31});
+      const hydrogen = new THREE.MeshStandardMaterial({color:0xf2f6fc,roughness:0.31});
+      const atom = new THREE.SphereGeometry(0.038,14,12);
+      function molecule(kind, x, y) {
+        const model = new THREE.Group();
+        function addAtom(material, x, y, z) {
+          const mesh = new THREE.Mesh(atom,material);
+          mesh.position.set(x,y,z);
+          if (material === hydrogen) mesh.scale.setScalar(0.63);
+          model.add(mesh);
+        }
+        if (kind === 'water') {
+          addAtom(oxygen,0,0,0);
+          addAtom(hydrogen,-0.039,0.030,0);
+          addAtom(hydrogen,0.039,0.030,0);
+        } else {
+          addAtom(oxygen,-0.032,0,0);
+          addAtom(oxygen,0.032,0,0);
+          if (kind === 'peroxide') {
+            addAtom(hydrogen,-0.046,0.046,0);
+            addAtom(hydrogen,0.046,-0.021,0.042);
+          }
+        }
+        g.add(model);
+        return {model,x,y};
       }
+      const substrates = [molecule('peroxide',-0.29,0.14),molecule('peroxide',-0.26,-0.1)];
+      const products = [molecule('water',0.225,0.205),molecule('oxygen',0.318,0),molecule('water',0.21,-0.205)];
       microDetails.peroxisomes = {
-        group: g,
+        group:g,
+        anchors:[substrates[0].model,peroxisome.children[1].children[0],products[1].model],
+        attach(instance) {
+          instance.add(g);
+          this.anchors[1] = instance.children[1].children[0];
+        },
         update(t) {
-          toxics.forEach((tx, i) => {
-            const u = (t * 0.6 + i / 5) % 1;
-            tx.position.set(-1.1 + u * 1.05, 0.35 - u * 0.35 + Math.sin(i * 2) * 0.2, 0.35);
-            tx.scale.setScalar(1 - u * 0.55);
-          });
-          cleans.forEach((cl, i) => {
-            const u = (t * 0.6 + i / 5) % 1;
-            cl.position.set(0.05 + u * 1.15, -0.05 - u * 0.35 + Math.cos(i * 2.2) * 0.24, 0.35);
-            cl.scale.setScalar(Math.sin(u * Math.PI) * 1.25);
-          });
+          const phase = (t/4.2+0.35)%1;
+          function move({model,x,y}, i) {
+            const u = x>0 ? phase : 1-phase;
+            model.position.set(x*u,y*u,0.25-0.04*u);
+            model.rotation.set(0.32*Math.sin(3*t),0.28*i,y*4+0.4*Math.cos(3*t));
+            model.scale.setScalar(Math.min(1,u*5,(1-u)*9));
+          }
+          substrates.forEach(move);
+          products.forEach(move);
         }
       };
     }
 
-    // 10) CENTROSOME MICRO-DETAIL: Growing α/β-Tubulin Rings Adding onto Radiating Microtubules!
+    // 10) Extend hollow microtubules from the existing pericentriolar γ-TuRC rings.
     {
       const g = createMicroContainer('centrosome', [0, 0, 0]);
-      const rings = [];
-      const rMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
-      const rGeo = new THREE.TorusGeometry(0.12, 0.035, 8, 16);
-      for (let i = 0; i < 8; i++) {
-        const r = new THREE.Mesh(rGeo, rMat);
-        g.add(r);
-        rings.push(r);
-      }
+      const rings = centroGroup.children.filter(child => child.geometry === turcGeo);
+      const columns = 13, maxRows = 22, spacing = 0.037;
+      const subunit = domainGeometry(1, 5);
+      const material = new THREE.MeshStandardMaterial({roughness: 0.48});
+      const alpha = new THREE.Color(0x62b6d6), beta = new THREE.Color(0x77d7c6);
+      const placement = new THREE.Object3D();
+      // A fibrous pericentriolar scaffold holds the nucleation rings outside the barrels.
+      const strands = [];
+      const matrixProtein = new THREE.InstancedMesh(domainGeometry(0.017,5),
+        new THREE.MeshStandardMaterial({color:0xc5b575,roughness:0.69}),rings.length*8);
+      rings.forEach((ring,i) => {
+        for (let j=0; j<8; j++) {
+          const angle = j*Math.PI/4;
+          const anchor = new THREE.Vector3(0.072*Math.cos(angle),0.072*Math.sin(angle),0)
+            .applyQuaternion(ring.quaternion).add(ring.position);
+          const root = anchor.clone().multiplyScalar(0.38);
+          const tangent = new THREE.Vector3(Math.sin(angle),Math.cos(angle),Math.cos(2*angle));
+          const bend = root.clone().lerp(anchor,0.5).addScaledVector(tangent,0.085);
+          const curve = new THREE.QuadraticBezierCurve3(root,bend,anchor);
+          const points = curve.getPoints(8);
+          for (let n=1; n<points.length; n++) strands.push(points[n-1],points[n]);
+          placement.position.copy(points[3 + (i+j)%5]);
+          placement.updateMatrix();
+          matrixProtein.setMatrixAt(8*i+j,placement.matrix);
+        }
+      });
+      const scaffold = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(strands),
+        new THREE.LineBasicMaterial({color:0xf7d880,transparent:true,opacity:0.54,depthWrite:false}));
+      g.add(scaffold,matrixProtein);
+      const tubes = rings.map(ring => {
+        const tube = new THREE.InstancedMesh(subunit, material, columns * maxRows);
+        tube.position.copy(ring.position);
+        tube.quaternion.copy(ring.quaternion);
+        tube.frustumCulled = false;
+        for (let row = 0; row < maxRows; row++) {
+          for (let column = 0; column < columns; column++) {
+            const angle = (column + row * 0.018) * Math.PI * 2 / columns;
+            placement.position.set(0.067*Math.cos(angle), 0.067*Math.sin(angle), (row + 0.45)*spacing);
+            placement.scale.set(0.018, 0.018, 0.022);
+            placement.updateMatrix();
+            const i = row * columns + column;
+            tube.setMatrixAt(i, placement.matrix);
+            tube.setColorAt(i, row % 2 ? beta : alpha);
+          }
+        }
+        g.add(tube);
+        return tube;
+      });
+      const growingTip = labelAnchor(tubes[1], 0, 0, 0);
       microDetails.centrosome = {
         group: g,
+        anchors: [motherCentriole, daughterCentriole, growingTip, rings[3]],
         update(t) {
-          rings.forEach((r, i) => {
-            const u = (t * 0.55 + i / 8) % 1;
-            const ang = (i % 4) * (Math.PI * 0.5) + 0.35;
-            r.position.set(Math.cos(ang) * (0.4 + u * 1.1), 0.35 + u * 0.75, 0.25 + Math.sin(ang) * (0.3 + u * 0.7));
-            r.rotation.set(t * 2, ang, 0);
-            r.scale.setScalar(Math.sin(u * Math.PI) * 1.2);
+          g.scale.setScalar(1);
+          tubes.forEach((tube, i) => {
+            const cycle = (t * 0.16 + i * 0.097) % 1;
+            const growth = cycle < 0.75 ? cycle / 0.75 : 4 * (1 - cycle);
+            const rows = 2 * Math.round(3 + (maxRows / 2 - 3) * growth);
+            tube.count = rows * columns;
+            if (i === 1) growingTip.position.z = rows * spacing;
           });
         }
       };
@@ -12150,6 +12545,25 @@ three/build/three.module.js:
     // Reserve one lane on each side of the specimen. Order by projected height
     // and distribute crowded labels in both directions, keeping anchors fixed.
     function arrangeCallouts(items, width, height) {
+      if (STATE.detailOrg && items.length && (width < 690 || width < height*1.2)) {
+        // On narrow screens keep the text above and below the molecule.
+        items.sort((a,b) => a.y-b.y);
+        const split = Math.ceil(items.length/2);
+        for (const [row, lane] of [items.slice(0,split),items.slice(split)].entries()) {
+          lane.sort((a,b) => a.x-b.x);
+          const slot = width/lane.length;
+          lane.forEach(({el,x,y,color,selected},i) => {
+            const mid = slot*(i+0.5);
+            const w = Math.min(slot-8, Math.ceil(pen.measureText(el.textContent).width)+22);
+            const top = row ? height-21 : 21;
+            el.style.width = w+'px';
+            el.style.transform = 'translate3d('+Math.round(mid-w/2)+'px,'+top+'px,0) translateY(-50%)';
+            el.style.visibility = 'visible';
+            drawLeader(mid,top,mid,top+(row?-17:17),x,y,color,selected);
+          });
+        }
+        return;
+      }
       const byX = items.sort((a,b) => a.x - b.x);
       const split = Math.min(Math.ceil(items.length * 0.62), Math.max(
         Math.floor(items.length * 0.38), items.filter(it => it.x < width/2).length));
@@ -12181,25 +12595,29 @@ three/build/three.module.js:
           el.style.visibility = 'visible';
           const end = right ? left : left + span;
           const elbow = end + side * Math.min(25, Math.abs(x-end)*0.3);
-          pen.beginPath();
-          pen.moveTo(end, top);
-          pen.lineTo(elbow, top);
-          pen.lineTo(x, y);
-          pen.strokeStyle = 'rgba(2,11,24,0.66)';
-          pen.lineWidth = selected ? 3.6 : 2.7;
-          pen.stroke();
-          pen.strokeStyle = selected ? color : 'rgba(210,238,248,0.75)';
-          pen.lineWidth = selected ? 1.8 : 1;
-          pen.stroke();
-          pen.beginPath();
-          pen.arc(x, y, selected ? 4.5 : 3.4, 0, 2*Math.PI);
-          pen.fillStyle = color;
-          pen.fill();
-          pen.strokeStyle = '#0a1826';
-          pen.lineWidth = 1.4;
-          pen.stroke();
+          drawLeader(end,top,elbow,top,x,y,color,selected);
         }
       }
+    }
+
+    function drawLeader(end,top,bendX,bendY,x,y,color,selected) {
+      pen.beginPath();
+      pen.moveTo(end, top);
+      pen.lineTo(bendX, bendY);
+      pen.lineTo(x, y);
+      pen.strokeStyle = 'rgba(2,11,24,0.66)';
+      pen.lineWidth = selected ? 3.6 : 2.7;
+      pen.stroke();
+      pen.strokeStyle = selected ? color : 'rgba(210,238,248,0.75)';
+      pen.lineWidth = selected ? 1.8 : 1;
+      pen.stroke();
+      pen.beginPath();
+      pen.arc(x, y, selected ? 4.5 : 3.4, 0, 2*Math.PI);
+      pen.fillStyle = color;
+      pen.fill();
+      pen.strokeStyle = '#0a1826';
+      pen.lineWidth = 1.4;
+      pen.stroke();
     }
 
     const krebsTag=document.createElement('div');
@@ -12210,7 +12628,7 @@ three/build/three.module.js:
       return krebsCard.open && STATE.mode==='anatomy' && STATE.detailOrg==='mitochondria';
     }
     krebsCard.querySelector('summary').addEventListener('click',()=>{
-      if(!krebsCard.open)zoomIntoOrganelle('mitochondria');
+      if(!krebsCard.open)zoomIntoOrganelle('mitochondria',detailInstance);
     });
     const chromosomeTag = document.createElement('div');
     chromosomeTag.className = 'org-label';
@@ -12221,7 +12639,7 @@ three/build/three.module.js:
       if(viewingKrebs() && STATE.showLabels && STATE.detailWeight>0.35){
         const innerMembrane=krebsIndex===5;
         tmpV.set(innerMembrane ? -0.29 : 0.16,innerMembrane ? 0.24 : 0.20,innerMembrane ? 0.08 : -0.11);
-        mitoMeshes[0].localToWorld(tmpV).project(camera);
+        (detailInstance || mitoMeshes[0]).localToWorld(tmpV).project(camera);
         if(Math.abs(tmpV.x)<1 && Math.abs(tmpV.y)<1 && Math.abs(tmpV.z)<1){
           krebsTag.textContent=(innerMembrane?'Membrana interna':'Matriz')+' · '+krebsSteps[krebsIndex].product;
           krebsTag.style.left=((tmpV.x+1)*canvas.clientWidth/2)+'px';
@@ -12281,11 +12699,8 @@ three/build/three.module.js:
         if (el.textContent !== label) el.textContent = label;
         el.style.setProperty('--stain',sub.color);
         const anchor = mechanism?.anchors?.[i];
-        if (anchor) anchor.getWorldPosition(tmpV);
-        else {
-          tmpV.set(...sub.pos).sub(rec.basePos);
-          rec.group.localToWorld(tmpV);
-        }
+        if (!anchor) continue;
+        anchor.getWorldPosition(tmpV);
         addLabel(el,sub.color,el.classList.contains('search-target'));
       }
       arrangeCallouts(items,w,h);
@@ -12379,7 +12794,7 @@ three/build/three.module.js:
       camLerpActive = true;
     }
 
-    controls.addEventListener('start', () => { camLerpActive = false; pinnedDetail = false; });
+    controls.addEventListener('start', () => { camLerpActive = false; });
 
     function applyIsolationAndOpacity() {
       const inDogma = STATE.mode === 'dogma';
@@ -12434,7 +12849,8 @@ three/build/three.module.js:
       if (stepObj && org) {
         document.getElementById('micro-banner-title').textContent = `Detalle Molecular: ${org.name}`;
         document.getElementById('micro-banner-step').textContent = `Paso ${STATE.activeHowStep + 1} / 3`;
-        document.getElementById('micro-banner-text').textContent = `${stepObj.title} — ${stepObj.desc}`;
+        const title = stepObj.title.replace(/^\d+\.\s*/, '');
+        document.getElementById('micro-banner-text').textContent = title + ' · ' + stepObj.desc;
       }
     }
 
@@ -12443,32 +12859,79 @@ three/build/three.module.js:
       if (!btn) return;
       if(STATE.selectedOrg==='mitochondria' && btn.dataset.howStep==='0'){openKrebs();return;}
       krebsCard.open=false;
-      STATE.manualStepLock = Number(btn.dataset.howStep);
-      STATE.activeHowStep = STATE.manualStepLock;
-      syncActiveHowStepUI();
-      zoomIntoOrganelle(STATE.selectedOrg);
+      const step = Number(btn.dataset.howStep);
+      STATE.manualStepLock = STATE.manualStepLock === step ? -1 : step;
+      zoomIntoOrganelle(STATE.selectedOrg, detailInstance);
     });
 
-    let pinnedDetail = false;
-    function zoomIntoOrganelle(orgId) {
+    const specimenGroups = {
+      mitochondria: mitoMeshes,
+      lysosomes: lysoMeshes,
+      peroxisomes: peroxGroup.children,
+      ribosomes: riboGroup.children
+    };
+    let detailInstance = null;
+    let detailElapsed = 0;
+    let detailExitDistance = 0;
+    function clearDetail() {
+      STATE.detailOrg = null;
+      STATE.manualStepLock = -1;
+      detailInstance = null;
+      controls.minDistance = 2.6;
+      subLabelEls.forEach(el => el.classList.remove('search-target'));
+    }
+
+    function zoomIntoOrganelle(orgId, picked = null) {
       if (STATE.chromosomeView) setChromosomeView(null);
       const how = HOW_IT_WORKS[orgId];
       const rec = organelleGroups[orgId];
       if (!how || !rec) return;
-      const offset = rec.group.position.clone().sub(rec.basePos);
-      const pos = [how.closeCam[0] + offset.x, how.closeCam[1] + offset.y, how.closeCam[2] + offset.z];
-      const tgt = [how.closeTarget[0] + offset.x, how.closeTarget[1] + offset.y, how.closeTarget[2] + offset.z];
+      if (orgId === 'cytoskeleton' && !STATE.showCytoskeleton) document.getElementById('btn-toggle-cyto').click();
+      const target = new THREE.Vector3(...how.closeTarget);
+      const offset = new THREE.Vector3(...how.closeCam).sub(target);
+      const instances = specimenGroups[orgId];
+      // A click may hit a deeply nested subunit of any copy of the organelle.
+      detailInstance = null;
+      if (instances) {
+        while (picked && picked.parent !== rec.group) picked = picked.parent;
+        detailInstance = instances.includes(picked) && picked.visible ? picked : instances[0];
+        microDetails[orgId].attach(detailInstance);
+        detailInstance.getWorldPosition(target);
+        if (orgId === 'mitochondria' || orgId === 'ribosomes') {
+          // Preserve the camera pose in the selected specimen's frame.
+          const rotation = instances[0].quaternion.clone().invert().premultiply(detailInstance.quaternion);
+          offset.applyQuaternion(rotation);
+          if (orgId === 'mitochondria') {
+            offset.multiplyScalar(detailInstance.scale.x / mitoConfigs[0].s);
+          } else {
+            const localCenter = new THREE.Vector3(...how.closeTarget).sub(instances[0].position);
+            target.add(localCenter.applyQuaternion(rotation));
+          }
+        } else if (orgId === 'lysosomes') {
+          const radius = lysoConfigs[instances.indexOf(detailInstance)].r;
+          offset.multiplyScalar(Math.max(0.87, radius / lysoConfigs[0].r * detailInstance.scale.x));
+        }
+      } else {
+        rec.group.localToWorld(target.sub(rec.basePos));
+        offset.multiply(rec.group.scale);
+      }
+      detailElapsed = 0;
       STATE.detailOrg = orgId;
-      pinnedDetail = true;
-      flyCamera(pos, tgt);
+      document.querySelectorAll('.cam-btn[data-cam]').forEach(button => {
+        button.setAttribute('aria-pressed',String(CAM_TO_ORG[button.dataset.cam] === orgId));
+      });
+      STATE.activeHowStep = Math.max(0, STATE.manualStepLock);
+      syncActiveHowStepUI();
+      controls.minDistance = Math.min(2.6,offset.length()*0.49);
+      detailExitDistance = Math.max(6,offset.length()*1.62);
+      flyCamera(target.clone().add(offset).toArray(),target.toArray());
     }
 
     function exitMicroscopeView() {
       if (STATE.chromosomeView) setChromosomeView(null);
       document.querySelectorAll('[data-cam]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cam === 'overview')));
-      pinnedDetail = false;
-      STATE.detailOrg = null;
-      STATE.manualStepLock = -1;
+      clearDetail();
+      krebsCard.open = false;
       flyCamera(CAM_PRESETS.overview.pos, CAM_PRESETS.overview.target);
     }
 
@@ -12481,10 +12944,12 @@ three/build/three.module.js:
       else zoomIntoOrganelle(STATE.selectedOrg);
     });
     document.getElementById('btn-panel-zoom-in').addEventListener('click', () => {
-      zoomIntoOrganelle(STATE.selectedOrg);
+      STATE.manualStepLock = -1;
+      zoomIntoOrganelle(STATE.selectedOrg,detailInstance);
     });
 
-    function selectOrganelle(orgId, moveCam = true, closeUp = false) {
+    function selectOrganelle(orgId, moveCam = true, closeUp = false, picked = null) {
+      clearDetail();
       if (STATE.chromosomeView) setChromosomeView(null);
       const org = ORGANELLES.find((o) => o.id === orgId);
       if (!org) return;
@@ -12518,7 +12983,7 @@ three/build/three.module.js:
       setRightTab('info');
 
       if (closeUp) {
-        zoomIntoOrganelle(orgId);
+        zoomIntoOrganelle(orgId, picked);
       } else if (moveCam) {
         flyCamera(org.camPos, org.camTarget);
       }
@@ -13450,8 +13915,7 @@ three/build/three.module.js:
         if(STATE.mode==='crispr')toggleCrispr(true);
         if(STATE.mode==='mitosis')toggleDivision(true);
         if (STATE.chromosomeView) setChromosomeView(null);
-        pinnedDetail = false;
-        STATE.detailOrg = null;
+        clearDetail();
         document.querySelectorAll('.mode-btn').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
         document.getElementById('pane-anatomy').hidden = STATE.mode !== 'anatomy';
         document.getElementById('pane-dogma').hidden = STATE.mode !== 'dogma';
@@ -13463,6 +13927,7 @@ three/build/three.module.js:
         } else if (STATE.mode === 'krebs') {
           document.getElementById('app-shell').classList.remove('dogma-layout');
           selectKrebsFrame(0);
+          setKrebsSummary(true);
         } else if (STATE.mode === 'dogma') {
           STATE.detailOrg = null;
           STATE.dogmaTimeline = 0.0;
@@ -13554,8 +14019,7 @@ three/build/three.module.js:
       if (STATE.chromosomeView) setChromosomeView(null);
       document.getElementById('respiration-krebs').hidden=procId!=='atp';
       STATE.activeProcess = procId;
-      pinnedDetail = false;
-      STATE.detailOrg = null;
+      clearDetail();
       document.querySelectorAll('[data-process]').forEach((b) => {
         b.setAttribute('aria-pressed', String(b.dataset.process === procId));
       });
@@ -13657,8 +14121,7 @@ three/build/three.module.js:
     }
     function inspectChromosomes(pair = 11) {
       selectOrganelle('nucleus', false);
-      STATE.detailOrg = null; STATE.detailWeight = 0;
-      pinnedDetail = false;
+      STATE.detailWeight = 0;
       setChromosomeView('prophase', pair);
       const target = nucleusGroup.position.clone();
       flyCamera(target.clone().add(new THREE.Vector3(3.6, 1.8, 7.4)).toArray(), target.toArray());
@@ -13807,6 +14270,7 @@ three/build/three.module.js:
     });
     document.getElementById('btn-toggle-cyto').addEventListener('click', (e) => {
       STATE.showCytoskeleton = !STATE.showCytoskeleton;
+      if (!STATE.showCytoskeleton && STATE.detailOrg==='cytoskeleton') exitMicroscopeView();
       e.currentTarget.setAttribute('aria-pressed', String(STATE.showCytoskeleton));
       applyIsolationAndOpacity();
     });
@@ -13824,33 +14288,51 @@ three/build/three.module.js:
     // Raycast click-to-inspect directly on any 3D organelle!
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
-    let downPt = { x: 0, y: 0 };
-
-    canvas.addEventListener('pointerdown', (e) => { downPt = { x: e.clientX, y: e.clientY }; });
-    canvas.addEventListener('pointerup', (e) => {
-      if (['dogma','krebs','crispr','mitosis'].includes(STATE.mode)) return;
-      if (Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y) > 6) return;
-      const rect = canvas.getBoundingClientRect();
-      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-      raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(clickableMeshes, false);
-      // Ignore invisible layers and the transparent nucleoplasm when inspecting the section.
-      const validHits = hits.filter(({ object }) => {
+    let downPt = null;
+    let previousRadius = camera.position.distanceTo(controls.target);
+    let zoomHit = null;
+    let lastWheel = -Infinity;
+    function pickAt(x,y) {
+      pointer.set(x,y);
+      raycaster.setFromCamera(pointer,camera);
+      const hits = raycaster.intersectObjects(clickableMeshes,false).filter(({object}) => {
         if (object.material === nucleoplasmMat) return false;
         for (let node = object; node; node = node.parent) if (!node.visible) return false;
         return true;
       });
-      const interiorHit = validHits.find((h) => h.object.userData.orgId && h.object.userData.orgId !== 'membrane');
-      const chromosomeHit = STATE.chromosomeView && validHits.find(h => h.object.userData.chromosome);
-      const picked = chromosomeHit || interiorHit || validHits[0];
-      if (picked && picked.object.userData.orgId) {
-        // Clicking any 3D organelle immediately zooms into its molecular mechanism & detail!
-        if (picked.object.userData.chromosome) {
-          const pair = picked.object.userData.chromosome;
-          if (STATE.chromosomeView) setChromosomeView(STATE.chromosomeView, pair);
-          else inspectChromosomes(pair);
-        } else if (!STATE.chromosomeView) selectOrganelle(picked.object.userData.orgId, true, true);
+      const chromosomeHit = STATE.chromosomeView && hits.find(h => h.object.userData.chromosome);
+      const interior = hits.find(h => h.object.userData.orgId !== 'membrane');
+      const first = hits[0];
+      const hitsShell = first && [memCutOuter,memCutInner,memFullOuter].includes(first.object);
+      return (chromosomeHit || (hitsShell && interior) || first)?.object;
+    }
+    function pickPointer(event) {
+      const rect = canvas.getBoundingClientRect();
+      return pickAt((event.clientX-rect.left)/rect.width*2-1, 1-(event.clientY-rect.top)/rect.height*2);
+    }
+    canvas.addEventListener('wheel',e => {
+      if (STATE.mode !== 'anatomy' || STATE.chromosomeView || STATE.detailOrg || e.deltaY>=0) return;
+      // Keep the hit at the start of the gesture, before the specimen slides out of frame.
+      if (e.timeStamp-lastWheel > 450) zoomHit = pickPointer(e);
+      lastWheel = e.timeStamp;
+    },{capture:true,passive:true});
+    canvas.addEventListener('pointerdown', e => {
+      downPt = e.isPrimary ? {x:e.clientX,y:e.clientY} : null;
+      zoomHit = null;
+      if (!e.isPrimary && STATE.mode==='anatomy' && !STATE.detailOrg) zoomHit = pickPointer(e);
+    });
+    canvas.addEventListener('pointercancel', () => { downPt = null; });
+    canvas.addEventListener('pointerup', e => {
+      if (!downPt || !e.isPrimary || e.button !== 0 || ['dogma','krebs','crispr','mitosis'].includes(STATE.mode)) return;
+      if (Math.hypot(e.clientX-downPt.x,e.clientY-downPt.y)>6) return;
+      const picked = pickPointer(e);
+      if (!picked?.userData.orgId) return;
+      if (picked.userData.chromosome) {
+        const pair = picked.userData.chromosome;
+        if (STATE.chromosomeView) setChromosomeView(STATE.chromosomeView,pair);
+        else inspectChromosomes(pair);
+      } else if (!STATE.chromosomeView) {
+        selectOrganelle(picked.userData.orgId,true,true,picked);
       }
     });
 
@@ -13876,7 +14358,8 @@ three/build/three.module.js:
 
     function animate(nowMs) {
       requestAnimationFrame(animate);
-      const dt = Math.min(0.05, (nowMs - lastMs) / 1000);
+      // A long first layout can finish after the current animation frame's timestamp.
+      const dt = THREE.MathUtils.clamp((nowMs - lastMs) / 1000, 0, 0.05);
       lastMs = nowMs;
       if(STATE.mode==='mitosis'){renderDivision(dt);return;}
       if(STATE.mode==='crispr')return;
@@ -13912,7 +14395,14 @@ three/build/three.module.js:
       // Explode offset interpolation for every organelle
       for (const rec of Object.values(organelleGroups)) {
         const targetPos = rec.basePos.clone().addScaledVector(rec.explodeVec, STATE.explode);
-        rec.group.position.lerp(targetPos, 0.12);
+        const shift = targetPos.sub(rec.group.position).multiplyScalar(0.12);
+        rec.group.position.add(shift);
+        if (rec.id === STATE.detailOrg) {
+          camera.position.add(shift);
+          controls.target.add(shift);
+          camDestPos.add(shift);
+          camDestTarget.add(shift);
+        }
       }
 
       // Subtle living organelle breathing & rotation
@@ -13974,56 +14464,36 @@ three/build/three.module.js:
       // -----------------------------------------------------------------------
       // Proximity Zoom Detection + Molecular Detail Micro-Mechanisms (LOD)
       // -----------------------------------------------------------------------
-      const camOriginDist = camera.position.length();
-      let closestOrgId = null;
-      let closestDist = Infinity;
-
-      for (const [id, how] of Object.entries(HOW_IT_WORKS)) {
-        const rec = organelleGroups[id];
-        if (!rec || !rec.group.visible) continue;
-        const focusWorld = new THREE.Vector3(...how.focusLocal).add(rec.group.position).sub(rec.basePos);
-        const d = camera.position.distanceTo(focusWorld);
-        if (d < closestDist) {
-          closestDist = d;
-          closestOrgId = id;
-        }
-      }
-
-      // Trigger Molecular Detail automatically when user zooms close (< 8.6 units) OR clicked an organelle!
-      const zoomThreshold = 8.8;
-      if (STATE.mode === 'anatomy' && !STATE.chromosomeView && !camLerpActive && !pinnedDetail) {
-        if (closestDist < zoomThreshold && closestOrgId) {
-          if (STATE.detailOrg !== closestOrgId) {
-            STATE.detailOrg = closestOrgId;
-            if (STATE.selectedOrg !== closestOrgId) {
-              selectOrganelle(closestOrgId, false, false);
-            }
-          }
-        } else if (camOriginDist > 14.5) {
-          STATE.detailOrg = null;
+      const camOriginDist = camera.position.distanceTo(controls.target);
+      // Only a change in orbit radius can change zoom level. Rotating never changes the specimen.
+      if (!camLerpActive && !STATE.chromosomeView && STATE.mode === 'anatomy') {
+        const change = camOriginDist - previousRadius;
+        if (STATE.detailOrg && change > 0.001 && camOriginDist > detailExitDistance) {
+          exitMicroscopeView();
+        } else if (!STATE.detailOrg && change < -0.001 && camOriginDist < 11.6) {
+          const hit = zoomHit || pickAt(0,0);
+          const id = hit?.userData.orgId || STATE.selectedOrg;
+          selectOrganelle(id,true,true,hit);
         }
       }
 
       const targetWeight = STATE.detailOrg ? 1.0 : 0.0;
       STATE.detailWeight += (targetWeight - STATE.detailWeight) * Math.min(1, dt * 6.5);
 
-      // Update active 3D micro-detail model & hide others smoothly
-      for (const [id, mod] of Object.entries(microDetails)) {
-        const active = STATE.detailOrg === id && STATE.detailWeight > 0.02 && !viewingKrebs();
-        mod.group.visible = active;
-        if (active) {
-          mod.group.scale.setScalar(0.01 + STATE.detailWeight * 0.99);
-          mod.update(simTime, STATE.detailWeight);
-        }
-      }
-
-      // Auto-cycle step 1 -> 2 -> 3 while inspecting molecular detail (unless user pinned a step)
-      if (STATE.detailOrg && STATE.detailWeight > 0.35 && STATE.animateLive && STATE.manualStepLock === -1) {
-        const autoStep = Math.floor(simTime / 4.2) % 3;
-        if (autoStep !== STATE.activeHowStep) {
-          STATE.activeHowStep = autoStep;
+      // Use one local clock for the diagram, molecular motion and narrative.
+      // Geometry already shares the specimen's coordinates, including its scale.
+      const inDetail = STATE.detailOrg && !viewingKrebs();
+      if (inDetail && STATE.animateLive && STATE.detailWeight > 0.35) {
+        detailElapsed += dt * STATE.simSpeed;
+        const step = Math.floor(detailElapsed/4.2)%3;
+        if (STATE.manualStepLock === -1 && STATE.activeHowStep !== step) {
+          STATE.activeHowStep = step;
           syncActiveHowStepUI();
         }
+      }
+      for (const [id,mod] of Object.entries(microDetails)) {
+        mod.group.visible = !!inDetail && STATE.detailOrg === id && STATE.detailWeight > 0.1;
+        if (mod.group.visible) mod.update(detailElapsed);
       }
 
       // Update floating Microscope Scale HUD & Banner
@@ -14083,15 +14553,28 @@ three/build/three.module.js:
       updateDogma3D(molecularTime);
 
       if (camLerpActive) {
-        camera.position.lerp(camDestPos, 0.07);
-        controls.target.lerp(camDestTarget, 0.07);
-        if (camera.position.distanceTo(camDestPos) < 0.08 && controls.target.distanceTo(camDestTarget) < 0.08) {
+        const amount = 1 - Math.exp(-6.8 * dt);
+        camera.position.lerp(camDestPos,amount);
+        controls.target.lerp(camDestTarget,amount);
+        if (camera.position.distanceTo(camDestPos) < 0.025 && controls.target.distanceTo(camDestTarget) < 0.025) {
+          camera.position.copy(camDestPos);
+          controls.target.copy(camDestTarget);
           camLerpActive = false;
         }
       }
 
+      controls.autoRotate = STATE.autoRotate && !camLerpActive;
       controls.update();
+      previousRadius = camera.position.distanceTo(controls.target);
       camera.updateMatrixWorld();
+      const focus = STATE.detailOrg && STATE.mode === 'anatomy';
+      const blend = 1 - Math.exp(-8*dt);
+      scene.fog.near += ((focus ? previousRadius+0.6 : 13) - scene.fog.near)*blend;
+      scene.fog.far += ((focus ? previousRadius+4.6 : 105) - scene.fog.far)*blend;
+      peroxShellMat.opacity = STATE.detailOrg === 'peroxisomes' ? 0.22 : peroxShellMat.userData.baseOpacity;
+      const section = STATE.cutaway || STATE.detailOrg === 'membrane';
+      memCutOuter.visible = memCutInner.visible = rimGroup.visible = section;
+      memFullOuter.visible = cortexClosed.visible = !section;
       updateLabels();
       renderer.render(scene, camera);
     }
@@ -14142,7 +14625,7 @@ three/build/three.module.js:
         mode('anatomy');
         if(id==='cytoskeleton' && !STATE.showCytoskeleton)document.getElementById('btn-toggle-cyto').click();
         if(index>=0 && !STATE.showLabels)document.getElementById('btn-toggle-labels').click();
-        if(!detail){pinnedDetail=false;STATE.detailOrg=null;STATE.detailWeight=0;}
+        if(!detail)STATE.detailWeight=0;
         selectOrganelle(id,true,detail);
         if(index>=0)subLabelEls[index]?.classList.add('search-target');
       }
@@ -14269,7 +14752,7 @@ three/build/three.module.js:
       }
       const krebsPath='Célula humana › Mitocondrias › Matriz mitocondrial';
       const krebsNames='Krebs ciclo del ácido cítrico ciclo de los ácidos tricarboxílicos TCA CAC respiración celular';
-      add('Ciclo de Krebs',krebsPath,krebsNames,()=>openKrebs());
+      add('Ciclo de Krebs',krebsPath,krebsNames+' resumen para que sirve funcion energia alimentos',()=>openKrebs());
       krebsSteps.forEach((step,i)=>{
         const path=krebsPath+' › Ciclo de Krebs';
         add(step.product,path+' › Paso '+(i+1),step.alias,()=>openKrebs(i),step.reaction,krebsNames);
