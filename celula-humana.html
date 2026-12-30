@@ -18687,6 +18687,26 @@ three/build/three.module.js:
       opacity: 0.7;
     }
 
+    .label-stem {
+      position: absolute;
+      display: none;
+      width: 2px;
+      margin-left: -1px;
+      transform-origin: top;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .label-stem::before {
+      content: "";
+      position: absolute;
+      inset: -3px auto auto -2px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: inherit;
+    }
+
     .mol-label .dot {
       width: 8px;
       height: 8px;
@@ -19538,6 +19558,7 @@ three/build/three.module.js:
 
     /* Sequence Alignment Strip */
     .seq-strip-wrap {
+      flex-shrink: 0;
       overflow-x: auto;
       padding-bottom: 2px;
     }
@@ -19896,10 +19917,10 @@ three/build/three.module.js:
     .mode-pane[hidden] {
       display: none !important;
     }
-  #mobile-options{display:none;}
+  #mobile-options,#mobile-info{display:none;}
     @media(max-width:900px){
       #mobile-options{display:inline-flex;}
-      .app-shell.open-options .left-panel{position:fixed;display:block;z-index:30;inset:154px auto 5% 3%;width:min(330px,91%);background:#101b2a;}
+      .app-shell.open-options .left-panel{position:fixed;display:flex;z-index:30;inset:154px auto 5% 3%;width:min(330px,91%);background:#101b2a;}
       .app-shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,15%) auto;}
       .brand-sub{display:none;}
       .top-header{flex-wrap:wrap;gap:5px;padding:6px 8px;}
@@ -19909,16 +19930,67 @@ three/build/three.module.js:
       .bottom-dock{max-height:25dvh;overflow:auto;}
       .bottom-dock .pill-btn{white-space:nowrap;padding-inline:8px;}
     }
-    @media(max-width:950px) and (max-height:480px) and (orientation:landscape){
-      #mobile-options{display:inline-flex;}
+    @media(max-width:1000px) and (max-height:480px) and (orientation:landscape),(max-width:600px) and (orientation:portrait){
+      #mobile-options,#mobile-info{display:inline-flex;}
+      #cs-about{order:1;}
       .app-shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"header" "center" "footer";gap:4px;padding:4px;}
-      .right-panel,.app-shell:not(.open-options) .left-panel,.top-header .brand h1,.brand-sub{display:none;}
-      .app-shell.open-options .left-panel{position:fixed;display:block;z-index:30;inset:60px auto 5% 3%;width:min(330px,91%);background:#101b2a;}
-      .top-header{flex-wrap:nowrap;padding:4px 8px;}
-      .mode-nav,.header-actions{display:flex;flex:1 1 0;min-width:0;width:auto;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;}
-      .mode-nav>*,.header-actions>*{flex:0 0 auto;white-space:nowrap;padding-inline:9px;}
-      .stage-hud{max-width:100%;margin-top:3px;gap:3px;}
-      .bottom-dock{max-height:58px;overflow:auto;padding-block:6px;}
+      .app-shell .side-panel,.top-header .brand h1,.brand-sub{display:none;}
+      .app-shell.open-options .left-panel,.app-shell.open-info .right-panel{position:static;display:flex;grid-area:sheet;width:auto;max-height:100%;}
+      .top-header{padding:2px 8px;}
+      .mode-nav,.header-actions,.camera-bar{display:flex;flex:1 1 0;min-width:0;width:auto;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;}
+      .mode-nav>*,.header-actions>*,.camera-bar>*{flex:0 0 auto;white-space:nowrap;padding-inline:9px;}
+      .center-overlay{display:grid;gap:4px;padding:0;}
+      .center-overlay>div:first-child{display:contents!important;}
+      .camera-bar{padding:3px 6px;}
+      .stage-hud{max-width:none;margin:0;gap:4px;}
+      .stage-stepper{display:grid;flex-shrink:0;counter-reset:step;padding:4px;}
+      .step-pill{min-width:0;font-size:0;padding:5px 0 7px;}
+      .step-pill::before{counter-increment:step;content:counter(step);content:counter(step) / "";font-size:.78rem;}
+      .live-action-banner{box-sizing:border-box;gap:6px;padding:7px 9px;min-height:0;overflow:auto;}
+      .live-action-text{font-size:.74rem;}
+      .live-action-banner .pill-btn{justify-content:center;}
+      .inspector-toast{box-sizing:border-box;align-items:stretch;width:100%;max-width:none;margin:0;padding:8px 9px;gap:6px;}
+      .inspector-body{flex:1;overflow:auto;}
+      .inspector-body p{font-size:.72rem;}
+      .bottom-dock{overflow:auto;padding-block:5px;}
+      #btn-play-pause{min-width:98px;justify-content:center;}
+      .mol-label,.mol-label.label-cut,.mol-label.label-zip,.mol-label.label-del,.mol-label.label-ins{gap:4px;padding:2px 7px;font-size:10px;}
+      .mol-label::after{content:none;}
+      .mol-label.waiting{opacity:0!important;}
+      .label-stem{display:block;}
+    }
+    @media(max-width:1000px) and (max-height:480px) and (orientation:landscape){
+      .top-header{flex-wrap:nowrap;}
+      .center-overlay{grid-template:auto minmax(0,1fr)/minmax(184px,24%) minmax(0,1fr);}
+      .stage-hud{grid-area:1/1/3/2;align-self:start;max-height:100%;}
+      .live-action-banner{flex-direction:column-reverse;align-items:stretch;}
+      .inspector-toast{grid-area:1/1/3/2;align-self:end;max-height:calc(100% - 82px);}
+      .bottom-dock{max-height:50px;}
+      .app-shell:is(.open-options,.open-info){grid-template-columns:min(330px,47%) minmax(0,1fr);grid-template-areas:"header header" "sheet center" "footer footer";}
+      .app-shell:is(.open-options,.open-info) .center-overlay{grid-template-columns:minmax(0,1fr);}
+      .app-shell:is(.open-options,.open-info) .stage-hud{display:none;}
+      .app-shell:is(.open-options,.open-info) .inspector-toast{grid-area:2/1;max-height:100%;}
+    }
+    @media(max-width:600px) and (orientation:portrait){
+      .top-header{flex-wrap:wrap;gap:3px 8px;}
+      .header-actions{flex:0 0 100%;}
+      .center-overlay{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr);}
+      .live-action-banner{height:78px;}
+      .live-action-banner .pill-btn{width:78px;white-space:normal;}
+      .inspector-toast{grid-area:3/1;align-self:end;max-height:100%;}
+      .bottom-dock{max-height:20dvh;}
+      .app-shell:is(.open-options,.open-info){grid-template-rows:auto minmax(0,1fr) 44%;grid-template-areas:"header" "center" "sheet";}
+      .app-shell:is(.open-options,.open-info) :is(.live-action-banner,.bottom-dock){display:none;}
+    }
+    @media(max-width:700px) and (max-height:480px) and (orientation:landscape),(max-width:600px) and (orientation:portrait){
+      .transport-group .pill-btn,#btn-play-pause{min-width:40px;justify-content:center;font-size:0;}
+      .transport-group .pill-btn::before{font-size:.95rem;line-height:1;}
+      #btn-prev-stage::before{content:"❮";content:"❮" / "";}
+      #btn-next-stage::before{content:"❯";content:"❯" / "";}
+      #btn-reset::before{content:"↺";content:"↺" / "";}
+      #btn-play-pause::before{content:"❚❚";content:"❚❚" / "";font-size:.7rem;}
+      #btn-play-pause[aria-pressed="false"]::before{content:"▶\FE0E";content:"▶\FE0E" / "";}
+      .timeline-wrap{min-width:120px;}
     }
     </style>
 </head>
@@ -19966,6 +20038,7 @@ three/build/three.module.js:
         <button type="button" class="pill-btn" id="cs-about">Acerca de</button>
         <button type="button" class="pill-btn" id="return-atlas" onclick="parent.dispatchEvent(new parent.Event('crispr-return'))">← Célula</button>
         <button type="button" class="pill-btn" id="mobile-options" aria-expanded="false">Opciones</button>
+        <button type="button" class="pill-btn" id="mobile-info" aria-expanded="false">Explicación</button>
         <button type="button" id="btn-toggle-flat" class="pill-btn" aria-pressed="false">Hélice Plana</button>
         <button type="button" id="btn-toggle-labels" class="pill-btn" aria-pressed="true">Etiquetas 3D</button>
         <button type="button" id="btn-toggle-sound" class="pill-btn" aria-pressed="false">Sonido</button>
@@ -22012,6 +22085,9 @@ three/build/three.module.js:
       catalytic:{ pos: new THREE.Vector3(4.6, 1.4, 9.6),  target: new THREE.Vector3(3.4, -0.2, 0) },
       repair:   { pos: new THREE.Vector3(3.6, 2.2, 12.6), target: new THREE.Vector3(3.2, -0.4, 0) }
     };
+    const NARROW_ASIDE = { overview: 0, pam: -3.2, rloop: 1.1, catalytic: -1.2, repair: -0.5 };
+    // Free area between the bars of a phone; null where the scene has the whole window.
+    let opening = null;
     let camLerpActive = false;
     let camDestPos = new THREE.Vector3();
     let camDestTarget = new THREE.Vector3();
@@ -22021,10 +22097,15 @@ three/build/three.module.js:
       if (!p) return;
       camDestPos.copy(p.pos);
       camDestTarget.copy(p.target);
+      let aside = opening?.narrow ? NARROW_ASIDE[presetName] : 0;
+      if (presetName === 'pam' && STATE.variant === 'cas12a') aside = (PAM_START_CAS12 + 0.5 - PAM_START_CAS9) * DX - aside;
+      camDestPos.x += aside;
+      camDestTarget.x += aside;
       camLerpActive = true;
       STATE.activeCamPreset = presetName;
       document.querySelectorAll('.cam-btn[data-cam]').forEach((b) => {
         b.setAttribute('aria-pressed', String(b.dataset.cam === presetName));
+        if (opening && b.dataset.cam === presetName) b.parentElement.scrollLeft = b.offsetLeft - b.parentElement.offsetLeft - 30;
       });
     }
 
@@ -22744,6 +22825,7 @@ three/build/three.module.js:
 
     function updateStageUI(stageIdx) {
       STATE.currentStage = stageIdx;
+      if (opening) document.getElementById('inspector-toast').classList.remove('visible');
       const st = STAGES[stageIdx];
       document.getElementById('stage-badge').textContent = `Etapa ${stageIdx + 1} / 6`;
       document.getElementById('explain-title').textContent = st.title;
@@ -23022,7 +23104,8 @@ three/build/three.module.js:
       pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointerNdc, camera);
       const hits = raycaster.intersectObjects(interactables, false);
-      const visibleHit = hits.find((h) => h.object.visible && (!h.object.material || h.object.material.opacity !== 0));
+      const drawn = (o) => !o || (o.visible && drawn(o.parent));
+      const visibleHit = hits.find((h) => drawn(h.object) && (!h.object.material || h.object.material.opacity !== 0));
       if (visibleHit && visibleHit.object.userData.infoKey) {
         const info = INSPECTOR_INFO[visibleHit.object.userData.infoKey];
         if (info) {
@@ -23031,6 +23114,7 @@ three/build/three.module.js:
           inspectorTitle.textContent = info.title;
           inspectorDesc.textContent = info.desc;
           inspectorToast.classList.add('visible');
+          inspectorDesc.parentElement.scrollTop = 0;
           playMolecularTone('click');
         }
       }
@@ -23054,6 +23138,110 @@ three/build/three.module.js:
     let lastFrameMs = performance.now();
     const clock = new THREE.Clock();
 
+    // On a phone the bars leave an opening off-centre: the view is framed there and runs on beneath them.
+    const overlay=document.querySelector('.center-overlay');
+    function frameScene(){
+      const w=window.innerWidth,h=window.innerHeight,wasNarrow=opening?.narrow;
+      if(getComputedStyle(overlay).display==='grid'){
+        const [area,bar,hud]=[overlay,overlay.querySelector('.camera-bar'),overlay.querySelector('.stage-hud')].map(el=>el.getBoundingClientRect());
+        const top=hud.top>=bar.bottom?hud.bottom:bar.bottom,height=area.bottom-top;
+        // Cas9 rises above the point the camera looks at, so the frame sits a little low.
+        const frame=Math.min(height*.88,bar.width*.6);
+        opening={left:bar.left,right:area.right,top,bottom:area.bottom,narrow:bar.width<height*1.4};
+        camera.setViewOffset(bar.width,frame,-bar.left,-top-(height-frame*1.136)/2-frame*.136,w,h);
+        controls.panSpeed=h/frame;
+      }else{
+        opening=null;
+        names.forEach(({el})=>{el.style.transform='';el.classList.remove('waiting');});
+        camera.clearViewOffset();
+        camera.aspect=w/h;
+        camera.updateProjectionMatrix();
+        controls.panSpeed=1;
+      }
+      if(opening?.narrow!==wasNarrow)moveCameraTo(STATE.activeCamPreset);
+    }
+
+    // In that opening the names would pile up. The ones the stage is about settle first, each above or below its part.
+    const NAME_ORDER=['lbl-cut-top','lbl-cut-bot','lbl-zipper','lbl-deleted','lbl-inserted','lbl-rloop','lbl-deam','lbl-repair','lbl-rec','lbl-pam','lbl-hnh','lbl-ruvc','lbl-sgrna','lbl-pi'];
+    const SAID_BY={'lbl-hnh':'lbl-cut-top','lbl-ruvc':'lbl-cut-bot'};
+    const names=NAME_ORDER.map(id=>{
+      const stem=document.createElement('i');
+      stem.className='label-stem';
+      stem.style.background=LABEL_SPECS.find(spec=>spec.id===id).color;
+      labelsLayer.prepend(stem);
+      return {id,el:labelEls[id],stem,spot:null,at:null,waiting:false,since:0};
+    });
+    const STEM=7,LONGEST=58;
+    const crosses=(a,b,gap)=>a.left<b.right+gap&&b.left<a.right+gap&&a.top<b.bottom+gap&&b.top<a.bottom+gap;
+    function spreadLabels(now){
+      if(!opening)return;
+      const middle=(opening.top+opening.bottom)/2,settled=[];
+      const shown=id=>labelEls[id].style.opacity==='1';
+      const wanted=[];
+      for(const name of names){
+        const x=parseFloat(name.el.style.left),y=parseFloat(name.el.style.top);
+        // A part that has left the opening takes its name with it.
+        const here=shown(name.id)&&!(SAID_BY[name.id]&&shown(SAID_BY[name.id]))&&x>opening.left&&x<opening.right&&y>opening.top-14&&y<opening.bottom+14;
+        if(here)wanted.push({name,x,y,half:name.el.offsetWidth/2,tall:name.el.offsetHeight});
+        else{
+          Object.assign(name,{spot:null,at:null,waiting:false});
+          name.el.classList.add('waiting');
+          name.stem.style.opacity='0';
+        }
+      }
+      for(const {name,x,y:anchor,half,tall} of wanted){
+        const y=Math.min(opening.bottom-2,Math.max(opening.top+2,anchor)),outward=y<middle?-1:1;
+        const place=({side,drop,aside})=>{
+          const centre=Math.min(opening.right-half,Math.max(opening.left+half,x+aside)),near=y+side*drop,far=near+side*tall;
+          return {side,drop,aside,centre,
+            box:{left:centre-half,right:centre+half,top:Math.min(near,far),bottom:Math.max(near,far)},
+            stem:{left:x-1,right:x+1,top:Math.min(y,near),bottom:Math.max(y,near)}};
+        };
+        const fits=(spot,gap)=>spot.box.top>=opening.top&&spot.box.bottom<=opening.bottom&&Math.abs(spot.centre-x)<half-3&&
+          settled.every(other=>!crosses(spot.box,other.box,gap)&&!crosses(spot.box,other.stem,1)&&!crosses(spot.stem,other.box,1));
+        const cost=spot=>spot.drop+Math.abs(spot.centre-x)*.25+(spot.side===outward?0:14);
+        let best=null;
+        for(const side of [outward,-outward])for(const other of [null,...settled]){
+          const drop=!other?STEM:side<0?y-other.box.top+3:other.box.bottom+3-y;
+          if(drop<STEM||drop>LONGEST)continue;
+          for(const aside of [0,8-half,half-8]){
+            const spot=place({side,drop,aside});
+            if((!best||cost(spot)<cost(best))&&fits(spot,3))best=spot;
+          }
+        }
+        // A name keeps its place while it fits, and only a lasting improvement moves it or brings it back.
+        const kept=name.spot&&place(name.spot);
+        let spot=best;
+        if(kept&&fits(kept,0)){
+          name.since=best&&cost(best)+14<cost(kept)?name.since||now:0;
+          if(!name.since||now-name.since<600)spot=kept;else name.since=0;
+        }else if(name.waiting){
+          name.since=best?name.since||now:0;
+          if(best&&now-name.since<400)spot=null;
+        }else name.since=0;
+        name.waiting=!spot;
+        name.spot=spot;
+        name.el.classList.toggle('waiting',!spot);
+        name.stem.style.opacity=spot?'0.9':'0';
+        if(!spot){name.at=null;continue;}
+        settled.push(spot);
+        const goal=[spot.centre-x,(spot.box.top+spot.box.bottom)/2-y];
+        name.at=name.at?name.at.map((value,k)=>value+(goal[k]-value)*.22):goal;
+        const [across,down]=name.at;
+        name.el.style.transform='translate(-50%,-50%) translate('+across.toFixed(1)+'px,'+(down+y-anchor).toFixed(1)+'px)';
+        Object.assign(name.stem.style,{left:x+'px',top:y+'px',height:Math.max(0,Math.abs(down)-tall/2).toFixed(1)+'px',transform:down<0?'rotate(180deg)':''});
+      }
+    }
+
+    const shell=document.querySelector('.app-shell');
+    const sheets={'open-options':document.getElementById('mobile-options'),'open-info':document.getElementById('mobile-info')};
+    function openSheet(sheet){
+      for(const [name,button] of Object.entries(sheets)){
+        shell.classList.toggle(name,name===sheet);
+        button.setAttribute('aria-expanded',String(name===sheet));
+      }
+      frameScene();
+    }
     let frameRequest=0,sceneActive=false;
     function setActive(value){
       if(sceneActive===value)return;sceneActive=value;
@@ -23118,6 +23306,7 @@ three/build/three.module.js:
 
       controls.update();
       updateMolecularSimulation(clock.getElapsedTime());
+      spreadLabels(nowMs);
       renderer.render(scene, camera);
     }
 
@@ -23132,12 +23321,13 @@ three/build/three.module.js:
       if(repair)document.querySelector('[data-repair="'+repair+'"]').click();
       setScenario();refreshBaseAppearances();renderSequenceStrip();
       document.querySelector('[data-stage="'+stage+'"]').click();
+      openSheet('');
       if(part)showComponent(({template:'donor',guide:'sgrna',deam:'deaminase',dna:'target'})[part]||part);
     }
     document.querySelectorAll('[data-stage-pill]').forEach(b=>b.addEventListener('click',()=>document.querySelector('[data-stage="'+b.dataset.stagePill+'"]').click()));
-    document.getElementById('mobile-options').onclick=e=>e.currentTarget.setAttribute('aria-expanded',String(document.querySelector('.app-shell').classList.toggle('open-options')));
+    for(const [name,button] of Object.entries(sheets))button.onclick=()=>openSheet(shell.classList.contains(name)?'':name);
     document.querySelectorAll('.mode-btn').forEach(b=>b.addEventListener('click',()=>{
-      if(window.innerWidth<=900){document.querySelector('.app-shell').classList.add('open-options');document.getElementById('mobile-options').setAttribute('aria-expanded','true');}
+      if(sheets['open-options'].offsetWidth)openSheet('open-options');
     }));
 
     window.atlasTheater={setActive,navigate};
@@ -23145,8 +23335,7 @@ three/build/three.module.js:
 
     window.addEventListener('resize', () => {
       if(!window.innerWidth || !window.innerHeight)return;
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
+      frameScene();
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
     parent.dispatchEvent(new parent.Event('crispr-ready'));
