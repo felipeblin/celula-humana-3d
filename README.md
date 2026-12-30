@@ -1,6 +1,6 @@
 # Atlas 3D de la célula humana
 
-Atlas interactivo en español de Felipe Blin. Explora once sistemas celulares y observa la expresión de un gen, el ciclo de Krebs y la mitosis en tres dimensiones.
+Atlas interactivo en español de Felipe Blin. Explora once sistemas celulares y observa la expresión de un gen, el ciclo de Krebs y la mitosis en tres dimensiones. Recorre también una neurona completa, con 18 partes y seis procesos animados, desde el potencial de reposo hasta la sinapsis y el transporte por el axón.
 
 [Abrir el atlas en GitHub Pages](https://felipeblin.github.io/celula-humana-3d/)
 
